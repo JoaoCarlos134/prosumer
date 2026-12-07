@@ -17,6 +17,13 @@ derrubar a fila; no maximo uma GPU e ~24 threads ao mesmo tempo; `--mem=20G` sal
 
 ## 0. Agora, antes de tudo: coleta diaria dos ensembles (CPU, 1 min/dia, para sempre)
 
+**PAUSADA em 07/12/2026 (decisao do usuario): retomar no ano que vem.** Coletados 17 dias seguidos,
+`ens_2026-11-18` a `ens_2026-12-04` (~4 MB em `~/Projeto_IA/ensembles`). Em 04/12 o admin cancelou todos os jobs
+pendentes do cluster e reiniciou o Slurm duas vezes (01:12 e 13:36 UTC); a corrente morreu e 05-07/12 se perderam.
+Ao retomar, instalar junto o vigia no cron (`slurm/vigia_coleta.sh`, instrucoes no cabecalho), porque um job
+pendente sozinho nao sobrevive a reinicio do admin. Os 17 dias sozinhos nao bastam para o portao do P3 (2-3 meses);
+servem para montar e testar o codigo de avaliacao do P3 e para uma checagem preliminar declarada como tal.
+
 `scripts/10_coleta_ensembles.py` (testado em 18/11: IFS e AIFS 51 membros, GEFS 31, ICON-EPS 40, GEM 21; 16 dias;
 GHI e temperatura; ~260 KB/dia para as duas usinas). A Open-Meteo apaga os membros em 3 dias: dia sem coleta e
 perdido. Primeira vez (depois do ambiente da biblioteca):

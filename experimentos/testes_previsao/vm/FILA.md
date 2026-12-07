@@ -17,6 +17,18 @@ derrubar a fila; no maximo uma GPU e ~24 threads ao mesmo tempo; `--mem=20G` sal
 
 ## 0. Agora, antes de tudo: coleta diaria dos ensembles (CPU, 1 min/dia, para sempre)
 
+**Mudou para o GitHub Actions em 07/12/2026: repositorio publico `JoaoCarlos134/prosumer-ensembles`.** A corrente
+Slurm abaixo esta APOSENTADA (e o vigia `vigia_coleta.sh` nao e mais necessario): nao reagendar no servidor.
+Por que: reinicios do Slurm pelo admin cancelam os jobs pendentes, e a corrente que se reagenda morre junto
+(04/12 01:12 UTC: coleta 10 h atrasada; 04/12 13:36 UTC: todos os pendentes cancelados, 05 e 06/12 perdidos e a
+emissao das 02:30 de 07/12 tambem). Rejeitados: VM gratuita Oracle/GCP (pede cartao e recupera maquina ociosa) e
+Cloudflare Workers (reescrever o coletor em JS). Os 17 dias do servidor (18/11-04/12) foram para
+`dados/ensembles/` daquele repositorio; a partir de 07/12 (primeira rodada a mao, 12:50 UTC; 148 992 linhas, membros
+como abaixo) o `coleta.yml` roda as 02:30 UTC + 06:17 UTC de reserva, com o mesmo coletor e pandas 3.0.6 / pyarrow
+26.0.1 (as versoes que gravaram os arquivos do servidor), e comita o parquet no git: sem artefatos nem cache, porque o
+armazenamento de Actions da conta esta cheio. O `verifica.yml` (12:00 UTC) abre uma issue `coleta-falhou` se o
+arquivo do dia faltar ou vier vazio. Para o P3: `git clone` daquele repositorio. O texto abaixo fica como registro.
+
 `scripts/10_coleta_ensembles.py` (testado em 18/11: IFS e AIFS 51 membros, GEFS 31, ICON-EPS 40, GEM 21; 16 dias;
 GHI e temperatura; ~260 KB/dia para as duas usinas). A Open-Meteo apaga os membros em 3 dias: dia sem coleta e
 perdido. Primeira vez (depois do ambiente da biblioteca):

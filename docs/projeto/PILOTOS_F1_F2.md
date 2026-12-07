@@ -975,6 +975,17 @@ como no P2). **Portao.** Um lead passa a usar a media do ensemble se, nas duas u
 > 0 com DM p < 0,05. A faixa vem dos membros num lead se a cobertura dos 10-90 % ficar entre 75 e 85 % nas duas
 usinas; senao a faixa continua a do `site_range`/padrao. Membro de modelo com GHI impossivel sai como no `outlook`.
 
+**Adendo de 07/12/2026 (antes de qualquer rodada do P3; o texto acima fica como estava).** (1) **Dados:** a coleta saiu
+do servidor em 07/12 e roda no GitHub Actions, no repositorio publico `JoaoCarlos134/prosumer-ensembles`
+(`dados/ensembles/`; FILA.md secao 0); 05 e 06/12 perdidos. (2) **So noites no horario:** "cada noite" = arquivo com
+`coletado_utc` entre 02:00 e 03:59 UTC (a emissao das 23:30 locais, que o aplicativo teria as 00:00). Arquivo tardio
+(18/11 12:05, 04/12 12:31, 07/12 12:49 UTC, e qualquer um feito pela rodada de reserva das 06:17 ou a mao) fica fora:
+pode trazer ciclos mais novos dos modelos e a data local dele ja e o dia seguinte, o que desloca todos os leads. As 90
+noites contam so as no horario. Motivo: revisao independente de 07/12. (3) **Verdade:** a geracao medida das usinas,
+como acima; nunca o arquivo da Open-Meteo sem `models=era5`, que devolve a previsao do ECMWF IFS (o olhar
+preliminar de `prosumer-ensembles/analise` errou assim e foi corrigido em 07/12; contra o ERA5 de verdade a ordem dos
+modelos muda, e as duas referencias diferem ~1 kWh/m2/dia).
+
 ## Resultados de 25/11/2026 (versao 0.8.0 do README): P2-b e P4-b
 
 ### P2-b (peso do dia 8): PASSA

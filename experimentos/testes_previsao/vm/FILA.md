@@ -24,10 +24,13 @@ Por que: reinicios do Slurm pelo admin cancelam os jobs pendentes, e a corrente 
 emissao das 02:30 de 07/12 tambem). Rejeitados: VM gratuita Oracle/GCP (pede cartao e recupera maquina ociosa) e
 Cloudflare Workers (reescrever o coletor em JS). Os 17 dias do servidor (18/11-04/12) foram para
 `dados/ensembles/` daquele repositorio; a partir de 07/12 (primeira rodada a mao, 12:50 UTC; 148 992 linhas, membros
-como abaixo) o `coleta.yml` roda as 02:30 UTC + 06:17 UTC de reserva, com o mesmo coletor e pandas 3.0.6 / pyarrow
-26.0.1 (as versoes que gravaram os arquivos do servidor), e comita o parquet no git: sem artefatos nem cache, porque o
+como abaixo) o `coleta.yml` roda as 02:30 UTC + 06:17 UTC de reserva, com o mesmo coletor e pandas 3.1.1 / pyarrow
+26.0.1 (as versoes que gravaram os arquivos do servidor; o arquivo de 07/12 saiu com pandas 3.0.6, um pino errado
+corrigido no mesmo dia, mesmo esquema Arrow), e comita o parquet no git: sem artefatos nem cache, porque o
 armazenamento de Actions da conta esta cheio. O `verifica.yml` (12:00 UTC) abre uma issue `coleta-falhou` se o
-arquivo do dia faltar ou vier vazio. Para o P3: `git clone` daquele repositorio. O texto abaixo fica como registro.
+arquivo do dia faltar, vier vazio ou degradado (linhas, sitios, membros, modelo sem GHI). Um dia perdido so se salva
+ate 00:00 UTC do mesmo dia (o coletor baixa a previsao do momento). Arquivo tardio (rodada de reserva ou a mao) e
+outra emissao: o P3 usa so as noites no horario (adendo de 07/12 ao portao P3 em `PILOTOS_F1_F2.md`). Para o P3: `git clone` daquele repositorio. O texto abaixo fica como registro.
 
 `scripts/10_coleta_ensembles.py` (testado em 18/11: IFS e AIFS 51 membros, GEFS 31, ICON-EPS 40, GEM 21; 16 dias;
 GHI e temperatura; ~260 KB/dia para as duas usinas). A Open-Meteo apaga os membros em 3 dias: dia sem coleta e

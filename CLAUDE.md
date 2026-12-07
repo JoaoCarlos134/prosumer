@@ -258,6 +258,13 @@ Not checked by the review: phone layouts (the README records a 390 px pass on 23
 learnt from the data, the clock checked against the sun, a forecast with a confidence label, the Brazilian bill
 by Lei 14.300 with tarifa branca and bandeiras from ANEEL's open data, everything computed on the user's side.
 
+## Where to continue (2026-12-07)
+
+The daily ensemble collection (P3's data) left the compute server: it runs on GitHub Actions in the public repo
+`JoaoCarlos134/prosumer-ensembles` (02:30 UTC + 06:17 safety run, a 12:00 check that opens an issue). Why and what
+was rejected: `vm/FILA.md` section 0. P3 counts only on-time nights (addendum of 07/12 to its gate). The preliminary
+look there first scored against ECMWF IFS by mistake (the archive without `models=era5`); corrected the same day.
+
 ## Where to continue (2026-11-16)
 
 The user got access to a compute server (details in `CLAUDE.local.md`). The review of every test so far and the ordered

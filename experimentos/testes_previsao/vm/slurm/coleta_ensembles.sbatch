@@ -1,4 +1,5 @@
 #!/bin/bash
+# APOSENTADO em 07/12/2026: a coleta roda no GitHub Actions (prosumer-ensembles); ver FILA.md secao 0.
 # Coleta diaria dos ensembles da Open-Meteo (scripts/10_coleta_ensembles.py). Job de 1 CPU, sem GPU, ~1 min.
 # Ao comecar, ele mesmo se agenda para amanha 02:30 UTC (23:30 no Brasil) ANTES de baixar: uma falha de hoje nao
 # quebra a corrente. Nao agenda se ja houver uma copia pendente (nunca duas correntes).

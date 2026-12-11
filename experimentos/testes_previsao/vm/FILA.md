@@ -17,6 +17,12 @@ derrubar a fila; no maximo uma GPU e ~24 threads ao mesmo tempo; `--mem=20G` sal
 
 ## 0. Agora, antes de tudo: coleta diaria dos ensembles (CPU, 1 min/dia, para sempre)
 
+**PARADA desde 09/12/2026.** O agendamento do GitHub disparou a rodada das 02:30 com 11-12 h de atraso (07/12 12:49,
+08/12 13:29 UTC), e o P3 so conta noites entre 02:00 e 03:59 UTC: nenhuma noite do GitHub conta. Os dois workflows
+(`coleta`, `verifica`) estao desativados (`gh workflow enable` desfaz). Proximo: uma VM gratuita sempre ligada com cron
+as 02:30 e 03:45 UTC e uma chave de deploy so desse repositorio; depois reativar o `verifica`. Noites validas ate
+agora: 15 (19/11-03/12, do servidor). O texto abaixo fica como registro.
+
 **Mudou para o GitHub Actions em 07/12/2026: repositorio publico `JoaoCarlos134/prosumer-ensembles`.** A corrente
 Slurm abaixo esta APOSENTADA (e o vigia `vigia_coleta.sh` nao e mais necessario): nao reagendar no servidor.
 Por que: reinicios do Slurm pelo admin cancelam os jobs pendentes, e a corrente que se reagenda morre junto

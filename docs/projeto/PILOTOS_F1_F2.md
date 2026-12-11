@@ -986,6 +986,17 @@ como acima; nunca o arquivo da Open-Meteo sem `models=era5`, que devolve a previ
 preliminar de `prosumer-ensembles/analise` errou assim e foi corrigido em 07/12; contra o ERA5 de verdade a ordem dos
 modelos muda, e as duas referencias diferem ~1 kWh/m2/dia).
 
+**Adendo de 11/12/2026 (antes de qualquer rodada do P3).** (1) **Coleta parada desde 09/12:** o GitHub rodou as
+02:30 com 11-12 h de atraso, entao nenhuma noite de la conta; as noites no horario sao 15 (19/11-03/12, do servidor) e
+faltam ~75 depois que a coleta voltar (VM gratuita, FILA.md secao 0). (2) **Bracos a acrescentar** (revisao de 195
+artigos de 11/12; o ensemble cru de GHI cobre 31 % das horas do dia num intervalo de 96 % nominal, doi:10.1007/s00376-024-4219-2):
+quantis crus dos membros; espalhamento recalibrado por lead (EMOS ou conformal, nas mesmas 60 primeiras noites que
+servem de calibracao, testado nas restantes); a cadeia rodada por membro e depois a media, contra a media do GHI e
+depois a cadeia; cobertura relatada so nas horas de sol e por classe de ceu (claro/misto/nublado pelo indice de ceu
+claro previsto), alem da geral. O portao continua o de cima (faixa: cobertura 10-90 % entre 75 e 85 % nas duas usinas);
+os bracos novos so escolhem QUAL faixa vai ao teste, nunca afrouxam o portao. Declarado: o olhar preliminar de 07/12
+(`prosumer-ensembles/analise`) foi visto antes deste adendo; os bracos vem da literatura, nao dele.
+
 ## Resultados de 25/11/2026 (versao 0.8.0 do README): P2-b e P4-b
 
 ### P2-b (peso do dia 8): PASSA

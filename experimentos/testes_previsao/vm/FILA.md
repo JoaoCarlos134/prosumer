@@ -122,3 +122,12 @@ neles):
 | G4-G6 | Crossformer e Mamba nos jobs de redes (V3 com as 3 sementes, V4; no V1 eles ja estavam fora pelo portao) | o codigo da Time-Series-Library (commit 4e938a1) nao existia no servidor: `redes_proprias._tslib()` clona-o em `~/.cache/tslib-repo` se faltar (conferido na CPU em 25/11) | `04_redes_treinadas.py` pula o que ja esta em `tempos_redes_*.json`: relancar os jobs G5/G6 roda so os dois que faltam |
 
 C9 e P2 rodaram na maquina de CPU em 25/11 (dados publicos, CPU leve): ver `PILOTOS_F1_F2.md`.
+
+## Fila de 11/12/2026 (submetida; acesso ao servidor termina em 18/12)
+
+`slurm/fila_064.sh`: os jobs da tabela de 25/11 com os portoes de 18/11, `--deadline=2026-12-17T18:00` em todos. As
+regras do servidor mudaram (limites: gpu_dev 4 h, gpu_sim 8 h, gpu_train 1 dia, gpu_unlimited sem limite; as duas
+GPUs e ~240 GB livres): por decisao do usuario, duas pistas de GPU que so se sobrepoem enquanto a curta dura. Pista
+GPU: V4 -> V3 s42 -> s43 -> s44 -> ablacao V9 sem LLM. Pista GPU2: V9 LLaMA (gpu_unlimited, ate 5,5 dias). Antes: as
+duas redes da TSLib treinaram 2 passos na GPU (clone em `~/.cache/tslib-repo`, 4e938a1) e o V9 `teste` carregou o
+LLaMA em float32 e passou do ponto do erro de 18/11 (36-72 GB na GPU; mais de 30 min so no teste).

@@ -1,5 +1,8 @@
 # Estado do projeto — retomada
 
+> **Registro de 28/09/2026, não é o plano.** O plano vigente é o README, "Versions and roadmap" (desde 25/11/2026);
+> os rótulos antigos estão mapeados lá em "Old labels".
+
 Última sessão: 28/09/2026. Este arquivo existe para retomar o trabalho sem
 refazer descobertas. O `LEIA-ME.md` explica a estrutura; este aqui explica
 **onde paramos**.

@@ -1,4 +1,4 @@
-# Histórico do projeto (diário de 05/10 a 17/10/2026)
+# Histórico do projeto (diário de 05/10 a 07/12/2026)
 
 Texto movido VERBATIM do `CLAUDE.md` em 17/10/2026, quando o `CLAUDE.md` passou a ter só as regras e o estado
 atual. Cada seção é o estado daquela data; números e decisões posteriores podem tê-la superado (ver o
@@ -712,3 +712,214 @@ adaptadores a mediana fica a 0,01 da de 47 modelos mas nao empata com o melhor e
    A latencia x86 (~2,5 us float, ~11 us int8) e overhead de chamada Python, nao custo de rede.
 5. Lacunas conhecidas do projeto: geometria do telhado de Curitiba desconhecida (travam os artigos A e
    B); artigos A e B sem bibliografia.
+
+# Parte 2: diário de 19/10 a 07/12/2026
+
+Movido VERBATIM do `CLAUDE.md` em 11/12/2026 (as seções "Where to continue" antigas), quando o `CLAUDE.md`
+ficou só com a mais recente. O plano vigente é o README, "Versions and roadmap".
+
+## Where to continue (2026-12-07)
+
+The daily ensemble collection (P3's data) left the compute server: it runs on GitHub Actions in the public repo
+`JoaoCarlos134/prosumer-ensembles` (02:30 UTC + 06:17 safety run, a 12:00 check that opens an issue). Why and what
+was rejected: `vm/FILA.md` section 0. P3 counts only on-time nights (addendum of 07/12 to its gate). The preliminary
+look there first scored against ECMWF IFS by mistake (the archive without `models=era5`); corrected the same day.
+
+## Where to continue (2026-11-16)
+
+The user got access to a compute server (details in `CLAUDE.local.md`). The review of every test so far and the ordered
+plan of heavy runs for it: `docs/projeto/REVISAO_TESTES_2026-11-16.md`. Main finding: no number has been checked on
+a test period that did not help choose something (all post-v2 choices used the same test), so the most valuable
+run is V1 (a fresh plant test period 06-11/2026). Never name the server, its host or its users in a tracked file.
+Before any run on it: gate committed first, as always.
+
+Later on 16/11: the 5-min Solar.web exports of both plants for 01/01-15/11/2026 arrived and are stored with the
+older private raw exports (`CLAUDE.local.md`; the file names carry the owners' names: never in the repo); the
+owners allowed all data on the server. V1 is unblocked (extend
+`usinas_horario.parquet` with `01_prepara_dados.py` first). Added to the plan (sections 7-9): a local database
+(SQLite: measurements, every issued forecast, per-site parameters, events the person marks, load plans) so a
+long-term user gets site-learnt trust/skill, calibrated bands and bias correction, shrunk to the defaults while data
+are few; V11, a causal replay that simulates months of use and measures the learning curve (gate drafted); and the
+public data found (BR-PVGen: 51 Brazilian plants with POA, the best one; Ausgrid 300 PV homes, CC BY; GoiEner;
+EDS-lab PV collection with tilt/azimuth; ERA5 and the Historical Forecast API; INMET/SONDA). Feature done the same
+day: `outlook.look_back` / `Result.past` and the Next days page's "last 7 days" charts (`2f28e32`); the exe needs
+`prosumer_site.cmd rebuild`, and the pages were not checked in a browser yet.
+
+## Where to continue (2026-10-28)
+
+On 28/10 on the CPU machine: merged both cloud branches into `main` (`claude/optimistic-lamport-b8s8u1` of 26/10 and
+`claude/quirky-thompson-4mgg6s` of 28/10, both from `4b8bc3a`, beside the unpushed `d8454a1`). Conflicts: `app.run`
+passes `issue_hour` and then rewords the notes for people (both kept); the suns: kept 28/10's
+`components/Sun.tsx` (disc pulse by hand; logo rays still), removed 26/10's `Spin.tsx` (its reduced-motion check
+moved into `Sun`). Library suite and `webapp/tests` green; exe rebuilt (`dist/prosumer`, 327 MB) and started.
+PyInstaller could not delete the old `dist/prosumer` (the sync client's lock): delete it by hand, then build again.
+Next: the user looks at the pane in the browser.
+
+### 2026-10-26, cloud (kept for the record)
+
+Done in the cloud on 26/10 (branch `claude/optimistic-lamport-b8s8u1`, restarted from `main` after the merge):
+the suns of the logo, the landing drawing and the loader turn about their centre (`Spin.tsx`, replaced on 28/10
+by `Sun.tsx`; the rays orbited a point off the sun; SMIL barely moved in Chrome there); the Inputs pane opens over
+the whole screen with a slide (landing "add your files", the pane's maximise button), with a site map ("use my
+location"), time-zone suggestions, a preview of each dropped file (`/api/peek` -> new `prosumer.app.peek`) and
+the new request fields `weeks`, `issue_hour`, `price.credit` (library + tests + docs). What the library can do
+that the pane still does not offer: `webapp/README.md` "2026-10-26 (cloud)". Next: rebuild the exe on the CPU machine
+(`prosumer_site.cmd rebuild`) and look at the pane there.
+
+### 2026-10-26, CPU machine (kept for the record)
+
+**The user is reworking the site's pages (26/10: "the site is not 100%")**: keep `webapp/README.md`
+"Left" as the list; ask before redesigning pages. One launcher now: `webapp/prosumer_site.cmd` (builds
+`dist/prosumer/prosumer.exe` the first time and runs it; later runs start it without building; `rebuild` after
+changes; `dev` = API --reload with the library from `../src` + Vite on :5173); it replaced
+`run.cmd`/`dev.cmd`/`build_exe.cmd`/`run.sh`, one env `webapp/.venv` (`.venv-build` gone). The mkdocs user
+guide now builds into `build/docs` (was the confusing top-level `site/`).
+
+Done on 26/10 on the CPU machine: pulled the cloud branch (fast-forward, pushed), library suite 698 passed / 23 skipped,
+`webapp/tests` 12 passed (FastAPI etc. added to `~/.venvs/prosumer`); the Windows exe built and checked through
+its API: demo with live Open-Meteo, a real Cascavel Fronius 5-min year (read as Fronius Solar.web) with live
+ANEEL tariff and bandeira. Then the library fixes the site exposed (README "Left" 3-4): the consumption
+outlook's daily range = range of past daily totals (was the sum of hourly extremes), `Report.skipped` (the pages
+read it), `app.FOR_PEOPLE` rewords programmer notes on the app's pages, credits' notes translated. Still left: a
+browser pass over the pages (after the user's changes).
+
+### 2026-10-23, cloud -> CPU machine (kept for the record)
+
+The cloud's `work-reviewer` pass over `941dae7..f6fc344` (ready with fixes, 1 MAJOR) is fixed in `8676a80`; its
+open minors are in `webapp/README.md` "Left" 3.
+
+Done in the cloud on 23/10 (branch `claude/optimistic-lamport-b8s8u1`): the five missing pages, `npm run build`
+clean, `webapp/tests/test_api.py` (10 tests, `python -m pytest tests` from `webapp/`), `run.cmd`/`dev.cmd`/
+`run.sh`/`requirements.txt`, `server/launch.py` + `prosumer_site.spec` + `build_exe.cmd` (built on Linux: 465 MB,
+answers, port fallback), a Playwright check of every page (en/pt, light/dark, 1440 px and a 390 px phone, focus,
+table, CSV, cross-filter by day and by month). The user asked mid-way (23/10) for livelier tiles ("3D rounded")
+and no overlaps: rounded tiles with layered shadows and a hover lift, KPI cards that tilt toward the pointer,
+a pill tab bar; legends one scrolling row clear of the axis names; range whiskers cut at the axis top.
+- Library fix found by the site's tests: pandas 3.1 deprecates `dayofweek`/`dayofyear` (12 uses; an error
+  under the suite's `filterwarnings`, so CI on the newest pandas would go red): now `day_of_week`/`day_of_year`,
+  regression test `tests/test_pandas_compat.py` (a source scan, red before).
+- Library issue left open (README "Left" 3): the consumption outlook's daily `low`/`high` is the SUM of the
+  hourly 4-week min/max (`outlook._daily`), up to ~13x the day on Dingle H1; a range of daily totals is honest.
+- Library change from that review: `Diagnosis.orientation.reliable`, `segments.trend_reported`/`loss_reported`
+  (what the notes report, as columns), `analyze(orientation=)`, `app.run` passes a typed roof to the diagnostics.
+- In the cloud env (numpy 2.5.4, pandas 3.1.0) `test_benchmark_protocol::test_clear_sky_is_bit_identical` fails
+  by 1 ulp on the old code too (environment, not this work): CI on the newest numpy would show it.
+- Cloud sandbox note: its proxy drops some TLS connections to Open-Meteo (the library turns it into a message);
+  the browser checks used the test suite's fake weather.
+
+### 2026-10-23 morning, CPU machine (kept for the record)
+
+**On "continue": build the site in `webapp/` following `webapp/README.md` "State ... and what is left", steps
+1-7 in order** (the five missing pages, `npm run build` and its type errors, `webapp/tests/test_api.py`,
+`run.cmd`/`dev.cmd`/`requirements.txt`, the standalone exe, a browser check, the review). What the user
+asked on 23/10: the "full v1" of the site, looking like a Power BI report (KPI cards, white tiles on a grey
+canvas, page tabs at the bottom, a filter-like Inputs pane, focus mode / show as table / export on each
+visual, cross-filter by day) WITH animations, visual objects from open-source tools (no paid service needed:
+ECharts, Framer Motion, Leaflet + OpenStreetMap, lucide; the user offered to create an account / API key if
+one is ever needed); then the whole site must run from an exe in a standalone folder that carries the
+library and every dependency (PyInstaller one-folder; the Windows build and its test happen on the CPU
+machine, see README step 5).
+
+- The site lives in `webapp/` of THIS repo (moved on 23/10 from a sibling folder `1Projects/prosumer_site` so
+  the cloud can continue; it can become its own private repo later). (The mkdocs build, once the ignored
+  top-level `site/`, goes to `build/docs` since 26/10.) Pre-commit runs ruff on `webapp/server/*.py` too (FastAPI's `File()` defaults carry `# noqa: B008`).
+- The server is a thin shell over `prosumer.app.run`; nothing of the analysis is re-implemented in the site.
+  The page labels the library's codes itself (`web/src/i18n.ts`, `code()`); its notes arrive translated.
+- Done on 23/10 besides: pulled the cloud branch (already merged into `main`); suite 694 passed / 23 skipped
+  (expected skips), ruff/mypy/`mkdocs build --strict` clean, CI green; `origin` set to the new URL; fix
+  `acc0abd` (`app.run` reads a wall-clock file with every hour of the DST changes, with a log note; found on
+  the Dingle files; `contracts.DaylightSavingError`). Not done: deleting the merged remote branches
+  `claude/cool-pascal-hxh4ol` and `correcoes-v2-gpu` (the auto-mode classifier refused; the user can run
+  `git push origin --delete claude/cool-pascal-hxh4ol correcoes-v2-gpu`).
+- Library review on 23/10 (quick, by hand): nothing left but the site; open items are optional (speed
+  leftovers below) or blocked (outlook trust/skill outside Parana, detailed bills, licence, the teacher's
+  written permission).
+
+### 2026-10-21 (kept for the record)
+
+Done on 21/10: **translations EN/PT** (`prosumer.i18n`, ~230 templates; `Report/Outlook/Diagnosis/Bill/
+app.Result.to_dict(lang="pt")`, `i18n.message(error, "pt")`; codes, names and licences stay untranslated by
+design). pandas 3 turns a text column into its string type and drops the `Note`: tables that carry notes are
+built with `i18n.frame`. Also: `app.run` turns failed weather/address/time-zone downloads into messages; fixed
+the bare `KeyError` of an unknown Brazilian `connection` (regression tests in `test_app`, `test_economics_brazil`).
+The user does not want the project doubled by the translations: keep Portuguese in the catalog only, never
+per-language code paths.
+
+Speed (21/10, stopped by the user mid-way, committed after this note): `app.run` on Cascavel's 7 years
+~10 s -> ~6 s naive, JSON byte-identical to `24045e5` (checked with a scratch script that runs both trees).
+Done: `physics._PoaParts` (fit_orientation computes the plane-independent part once), `diagnostics._roof`
+remembered by a fingerprint of its inputs (`_fit_roof` does the work; LRU of 4, lock, returns copies),
+`physics.clear_sky_ghi`/`mean_sun` remembered on spans >= 1000 times (`MEMORY` = 6), `_complete_days` without a
+lambda per day. Tests of the memories: written in the cloud on 21/10 (below). Second pass in the cloud (21/10,
+`library-builder`): `_segment` vectorised (0.5 -> 0.07 s per call) and `clock_offset` centred once (1.2 -> 0.5 s);
+`app.run` ~6.0 -> ~4.1 s naive, ~8.3 -> ~6.6 s LightGBM (cloud, 4 CPUs), JSON byte-identical en/pt. Left: reading
+the file (~1.5 s cold: dates parsed 4 times; not clearly safe to merge), `_changepoints` runs twice on the same
+input, the cold sun inside `clock_offset` (~0.6 s).
+
+**Review of `9119619..24045e5` (work-reviewer, 21/10; verdict: ready with fixes): all 9 findings fixed in the
+cloud on 21/10** (branch `claude/cool-pascal-hxh4ol`, `cb3e96c` and the commit after it; each crash fix with
+its regression test, checked red on the old code). What changed: `app.run` checks `kind`, `timezone`,
+`price.scheme`, ICMS/PIS each in [0, 1) and their sum < 1, `peak_start` (HH:MM, also in
+`brazil.branca_blocks`), `gd` (required with PV) with Notes before any download; `read_energy(time_column=)`
+not in the file is a message; ANEEL's missing components file is a Note; `analyze` skips the forecast check
+(note) when every evaluated test hour is zero (dead inverter); typed-price/typed-rate/"not declared" sources
+are Notes; `i18n` renders a `timedelta` as "5 min"/"1 day" (English changed too, was "0 days 00:05:00") and a
+monthly `pd.Period` as 2026-02 / 02/2026, joins lists that hold Notes or months; `median_weather` note says
+the benchmark's linear model used POA irradiance; `docs/library/app.md` claims corrected; `_ROLE.get`;
+`i18n.frame` takes a generator. Left as is: role "weather" also labels measured weather (consistent with the
+row name). Tests of the memories written (`test_physics` long-span memory, `test_diagnostics` roof fitted once
+across `forecast_ahead` + `diagnose`, a changed value misses, copies, LRU of `ROOF_MEMORY`).
+Timings reproduced by the reviewer before the speed commit: 8.0 s naive / 10.5 s default on 60,000 h.
+
+Also done in the cloud on 21/10 (same branch): the example site is a thin shell over `app.run`; `app.run` takes
+blank price fields as "not given" and ignores `gd` without PV; CI installs `lightgbm` and runs `-n auto`;
+`tests/series.py` (shared helper), `test_economics_app.py` -> `test_economics_pricing.py`; `docs/REPO_MAP.md`
+(the map of the repository, with two Mermaid diagrams). Speed of `_segment`/`clock_offset`: given to the
+`library-builder` agent. Growatt trust/skill pilot (item 3): blocked here (the full file needs a Kaggle login).
+
+Review of `24045e5..HEAD` (work-reviewer, 21/10): **ready with fixes, nothing MAJOR**; speed commits checked
+byte-identical (en/pt) on 7 years with steps, vectorised `_segment` = old loop on 3000 cases, the 9 earlier
+findings fixed with red-before tests, REPO_MAP names verified, full suite 691 passed. Its findings 1-8 fixed the
+same day (example bill message and % tax messages, ported peak-hour and GD II tests to `test_app`, `mean_sun`
+cache index, quiet bootstrap NaN, CI paths for `examples/` and `docs/library/`, app.md timing, REPO_MAP import
+notes). Left: nit 9 (example shows ANEEL codes, "Price: flat"); a nearly dead test period (one non-zero hour)
+still scores meaningless numbers without a note (a threshold would be a constant chosen on nothing).
+
+The user's decision (21/10), done: the branch `claude/cool-pascal-hxh4ol` was reviewed, fixed and merged into
+`main` (fast-forward, `9be5078`).
+
+### The list of 2026-10-19 (item 2 done on 21/10)
+
+Done on 19/10 (all pushed): review fixes F2/F4/F8/F9 and `analyze(bias_days=, calibration_days=)` (`3898067`);
+`app.run` runs LightGBM in the forecast check by default (`models`: lightgbm/naive/all), `Result.charts`
+(daily history, test hours = `Report.hourly`, clear-day performance), fix of the past folds of `analyze`
+(`7895d7f`). Licence: decided to stay PRIVATE for now (all rights reserved; site installs from the private
+repo); recommended path when publishing is in the author's private notes only: AGPL-3.0 + dual licensing,
+product layer closed, exception for `embedded` output; check the employer's ownership (Lei 9.609 art. 4), university
+IP rules, patents, AI-written code first.
+
+The user asked to do groups 1 and 2 of "is the library done" (library first, then the site):
+1. **Review** `9119619..7895d7f` with the `work-reviewer` (no agents were allowed on 19/10).
+2. **Translations EN/PT (decided: both, switchable)**: ~90 notes (`analysis` 27, `outlook` 15, `brazil` 13,
+   `diagnostics` 9, `economics.core` 7, `quality` 5, readers), the app's log/errors/`pending`. Design chosen
+   but not started: `Note(str)` subclass whose text is English (nothing breaks) carrying `key` + params; one
+   catalog key -> (en, pt); PT numbers with a decimal comma; nested Notes for fragments; `Result.to_dict(lang=)`
+   translates; a test that the app's JSON in pt has no untranslated note on the tested paths.
+3. **Group 2 without the roof pilots** (the user said skip them for now): the outlook's trust/skill outside
+   Parana could be checked on the Growatt India file (2026-03..09, overlaps the Open-Meteo previous-runs
+   archive; a light pilot, gate first); bills (GD I 21%, branca with PV) need real detailed bills: blocked.
+4. **Speed**: `app.run` on 7 years of hourly PV ~9 s naive / ~12 s LightGBM; the roof is fitted TWICE (outlook
+   and diagnose, ~2 s each; `physics.solar_position` recomputed per grid point): fit once / cache the sun.
+5. **Tests (asked 19/10)**: 30 files in `tests/` (one per module, flat, no conftest; helpers `aneel_fake.py`,
+   `wasm_c.py`, `fixtures/`), 683 pass (21/10) in ~110 s with `-n 6` (12 logical CPUs; `-n 8` is slower,
+   `--dist worksteal` no gain: keep `-n 6`). ~480 s of test time: `test_diagnostics` 113 s, `test_analysis` 68,
+   `test_forecast_parity` 63 (two benchmark combinations by default, one 45 s), `test_outlook` 50,
+   `test_benchmark_protocol` 45. Redundancy found: `examples/site_local/app.py` re-implements `prosumer.app`
+   (own `_pricing`, `_peak_hours`, the 7 steps) and `test_example_site.py` re-tests it: make the example a thin
+   shell over `app.run` (or retire it when the TS site exists); `_series` helper copied in 6 test files;
+   `test_economics_app.py` tests `analyze(economics=)`, not the app (misnamed). CI installs only `dev,plots`
+   (no LightGBM: its tests and the app's default path skip there) and runs pytest serially: add `lightgbm`
+   and `-n auto`.
+6. PVDAQ + measured-roof pilots (gates `7bee35e`, `0b985d2`): only with memory to spare and the user's OK.
+7. Then the TypeScript site: STARTED 23/10 in `webapp/` (React + Vite + TS + Tailwind, FastAPI serving the
+   build, `run.cmd`, like `1Projects/Keyword_map`); see "Where to continue" and `webapp/README.md`.

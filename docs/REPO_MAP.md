@@ -114,10 +114,10 @@ Three products, in order of importance (CLAUDE.md, "Library first"):
 | `src/prosumer/` | the library (section 3) | English |
 | `tests/` | one file per module, flat, no conftest (section 4) | English |
 | `examples/site_local/` | local example page: `app.py` (stdlib HTTP server, a thin shell over `app.run`), `index.html`, `README.md` | English |
-| `webapp/` | the TCC's site: `server/` (FastAPI over `app.run`: `api.py`, `demo.py`, `launch.py`), `web/` (React + Vite + TS + Tailwind + ECharts, seven report pages), `tests/test_api.py`, `prosumer_site.cmd` (the one launcher: builds the first time, then runs; `rebuild`, `dev`), `prosumer_site.spec` (PyInstaller, one folder); `README.md` has its state | English |
+| `webapp/` | the TCC's site: `server/` (FastAPI over `app.run`: `api.py`, `demo.py`, `launch.py`), `web/` (React + Vite + TS + Tailwind + ECharts, seven report pages), `tests/test_api.py`, `prosumer_site.cmd` (the one launcher: builds the first time, then runs; `rebuild`, `dev`), `prosumer_site.spec` (PyInstaller, one folder); `README.md` has its state and its to-do (the UI plan) | English |
 | `docs/library/` | the user guide (mkdocs, `mkdocs.yml` at the root); every example runs in `tests/test_docs.py` | English (+ `pt/guia.md`) |
 | `docs/proposta/` | `PROPOSTA_BIBLIOTECA.md` (the 8 planned modules, their sources, the old -> new name map); the TCC proposal and plan PDFs are private since 2026-11-16 | Portuguese |
-| `docs/projeto/` | research records: `HISTORICO.md` (the diary 05-17/10), `PILOTOS_F1_F2.md` (every pilot's gate and result), `ESTUDO_ETAPA_A.md`, `ESTUDO_EMBARCADO.md`, `ia_solar/` (plant analyses, paper plan), network analyses | Portuguese |
+| `docs/projeto/` | research records, indexed in its `LEIA-ME.md`: `PILOTOS_F1_F2.md` (every pilot's gate and result, live), `REVISAO_TESTES_2026-11-16.md` (the server plan, live), `HISTORICO.md` (the diary 05/10-07/12), studies, `ia_solar/` (plant analyses, old paper plan), network analyses | Portuguese |
 | `docs/literatura/` | model surveys (xlsx; two are regenerated from `metricas.csv` by `docs/literatura/scripts/`), references, review draft | Portuguese |
 | `experimentos/testes_previsao/` | the forecasting benchmark (section 6) | Portuguese |
 | `legado/` | the project's original scripts, reference only (section 7) | Portuguese |
@@ -126,7 +126,9 @@ Three products, in order of importance (CLAUDE.md, "Library first"):
 | `.github/workflows/ci.yml` | lint, mypy, tests (3.11/3.12, `dev,plots,lightgbm`, `-n auto`), the site (its tests, `npm run build`), build; only on `src/`, `tests/`, `examples/`, `docs/library/`, `webapp/`, `pyproject.toml` changes | Portuguese comments |
 | `.pre-commit-config.yaml` | ruff, ruff-format, mypy on `src/`, standard hooks (LF, 512 KB limit); skips `experimentos/`, `legado/`, `docs/` | — |
 | `.claude/agents/` | `library-builder` (library code in a worktree), `pilot-runner` (pilots with gate), `work-reviewer` (read-only review of a commit range) | English |
-| `CLAUDE.md` | rules, machines, current state, where to continue | English |
+| `README.md` | the library's front page and **the plan**: "Versions and roadmap" (done and planned) | English |
+| `CLAUDE.md` | rules, current state, where to continue (the latest only) | English |
+| `CLAUDE.local.md`, `tcc/` | gitignored: private notes (machines, server, private details of planned versions) and the thesis (plan, draft, literature reviews) | — |
 
 ## 3. The library, `src/prosumer`
 

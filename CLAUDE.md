@@ -212,6 +212,20 @@ listed there too; each is the author's decision.
   (0.8.1, 0.9.0, 0.10.0, 0.10.1, 1.x) now carry what they support, with DOIs. The analysis and the PDFs are private
   (`CLAUDE.local.md`). Nothing changed in the library. First steps it suggests: extend the P3 gate with the
   calibration arms BEFORE any ensemble data are analysed; then the 0.8.1 roof fit and trend/alarm pilots.
+- **0.8.1 started (11/12, nothing committed in the library, no gate yet).** Step 1 done (diagnosis, scratch only):
+  the PVDAQ pilot's time zones are RIGHT (production centre within +-0.6 h of the sun all year on every system, no
+  jump at the DST changes; offsets follow each roof's azimuth; 1433 has the known irregular clock Aug-Oct; Cascavel
+  -0.3 h). So the clock "failures" (2 of 6, Cascavel -1 h) are `quality.clock_offset` (the sun check) itself, while
+  `analyze` also runs `clock_offset_weather` and prints both notes. Next: write the three gates in
+  `PILOTOS_F1_F2.md` and commit before any run: (a) clock: the weather check (NASA GHI in the pilot cache) as the
+  verdict when confident, sun check only as fallback; (b) roof: one declared candidate from doi:10.1016/j.solener.2026.115313
+  (no intercept, Huber on relative residuals delta 0.1, zenith <= 75 deg and clear-sky GHI >= 250, >= 2 h each side
+  of solar noon, clipping hours out, azimuth not reported below 10 deg, `reliable` by split-half agreement instead of
+  R2), gate the old G1 (tilt +-10 deg in >= 4 of 6 PVDAQ) plus Cascavel (13 deg / 25); (c) trend: multi-year
+  year-on-year on monthly clear-day index with a bootstrap interval, "not estimable" under 2 years, and the step
+  note and penalty from injected steps/drifts. Papers read for this: P146, P151, P142 (clear-sky PLR unreliable in
+  cloudy climates), P152, P135. Hong Kong dataset (doi:10.5061/dryad.m37pvmd99) is CC0, 296 MB, but Dryad's API
+  now needs a login token: the user downloads `Dataset.zip` by hand into `dados_publicos/hk_rooftop_pv/`.
 - **Still current from older notes:** the ensembles live in the public `prosumer-ensembles` (P3 counts only on-time
   nights; 15 so far); the plan of heavy runs for the compute server is `docs/projeto/REVISAO_TESTES_2026-11-16.md`
   with its queue `experimentos/testes_previsao/vm/FILA.md`; the private plant exports reach 15/11/2026, so V1 (a

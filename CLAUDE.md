@@ -258,6 +258,17 @@ Not checked by the review: phone layouts (the README records a 390 px pass on 23
 learnt from the data, the clock checked against the sun, a forecast with a confidence label, the Brazilian bill
 by Lei 14.300 with tarifa branca and bandeiras from ANEEL's open data, everything computed on the user's side.
 
+## Where to continue (2026-12-11)
+
+- **Ensemble collection stopped (09/12):** GitHub's schedule started it 11-12 h late, so no night there counts for
+  P3 (only 02:00-03:59 UTC counts). Both workflows of `prosumer-ensembles` are disabled (`gh workflow enable` to
+  undo). Next: the author sets up a free always-on cloud VM (cron 02:30 and 03:45 UTC, deploy key for that repo
+  only); then re-enable `verifica` as the missing-day alert. The author said P3 is not essential for the TCC.
+- **Literature review (11/12):** 195 papers of 2024-2026 read against the library; the roadmap's planned rows
+  (0.8.1, 0.9.0, 0.10.0, 0.10.1, 1.x) now carry what they support, with DOIs. The analysis and the PDFs are private
+  (`CLAUDE.local.md`). Nothing changed in the library. First steps it suggests: extend the P3 gate with the
+  calibration arms BEFORE any ensemble data are analysed; then the 0.8.1 roof fit and trend/alarm pilots.
+
 ## Where to continue (2026-12-07)
 
 The daily ensemble collection (P3's data) left the compute server: it runs on GitHub Actions in the public repo

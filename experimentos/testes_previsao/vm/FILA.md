@@ -17,12 +17,26 @@ derrubar a fila; no maximo uma GPU e ~24 threads ao mesmo tempo; `--mem=20G` sal
 
 ## 0. Agora, antes de tudo: coleta diaria dos ensembles (CPU, 1 min/dia, para sempre)
 
-**PAUSADA em 07/12/2026 (decisao do usuario): retomar no ano que vem.** Coletados 17 dias seguidos,
-`ens_2026-11-18` a `ens_2026-12-04` (~4 MB em `~/Projeto_IA/ensembles`). Em 04/12 o admin cancelou todos os jobs
-pendentes do cluster e reiniciou o Slurm duas vezes (01:12 e 13:36 UTC); a corrente morreu e 05-07/12 se perderam.
-Ao retomar, instalar junto o vigia no cron (`slurm/vigia_coleta.sh`, instrucoes no cabecalho), porque um job
-pendente sozinho nao sobrevive a reinicio do admin. Os 17 dias sozinhos nao bastam para o portao do P3 (2-3 meses);
-servem para montar e testar o codigo de avaliacao do P3 e para uma checagem preliminar declarada como tal.
+**PARADA desde 09/12/2026.** O agendamento do GitHub disparou a rodada das 02:30 com 11-12 h de atraso (07/12 12:49,
+08/12 13:29 UTC), e o P3 so conta noites entre 02:00 e 03:59 UTC: nenhuma noite do GitHub conta. Os dois workflows
+(`coleta`, `verifica`) estao desativados (`gh workflow enable` desfaz). Proximo: uma VM gratuita sempre ligada com cron
+as 02:30 e 03:45 UTC e uma chave de deploy so desse repositorio; depois reativar o `verifica`. Noites validas ate
+agora: 15 (19/11-03/12, do servidor). O texto abaixo fica como registro.
+
+**Mudou para o GitHub Actions em 07/12/2026: repositorio publico `JoaoCarlos134/prosumer-ensembles`.** A corrente
+Slurm abaixo esta APOSENTADA (e o vigia `vigia_coleta.sh` nao e mais necessario): nao reagendar no servidor.
+Por que: reinicios do Slurm pelo admin cancelam os jobs pendentes, e a corrente que se reagenda morre junto
+(04/12 01:12 UTC: coleta 10 h atrasada; 04/12 13:36 UTC: todos os pendentes cancelados, 05 e 06/12 perdidos e a
+emissao das 02:30 de 07/12 tambem). Rejeitados: VM gratuita Oracle/GCP (pede cartao e recupera maquina ociosa) e
+Cloudflare Workers (reescrever o coletor em JS). Os 17 dias do servidor (18/11-04/12) foram para
+`dados/ensembles/` daquele repositorio; a partir de 07/12 (primeira rodada a mao, 12:50 UTC; 148 992 linhas, membros
+como abaixo) o `coleta.yml` roda as 02:30 UTC + 06:17 UTC de reserva, com o mesmo coletor e pandas 3.1.1 / pyarrow
+26.0.1 (as versoes que gravaram os arquivos do servidor; o arquivo de 07/12 saiu com pandas 3.0.6, um pino errado
+corrigido no mesmo dia, mesmo esquema Arrow), e comita o parquet no git: sem artefatos nem cache, porque o
+armazenamento de Actions da conta esta cheio. O `verifica.yml` (12:00 UTC) abre uma issue `coleta-falhou` se o
+arquivo do dia faltar, vier vazio ou degradado (linhas, sitios, membros, modelo sem GHI). Um dia perdido so se salva
+ate 00:00 UTC do mesmo dia (o coletor baixa a previsao do momento). Arquivo tardio (rodada de reserva ou a mao) e
+outra emissao: o P3 usa so as noites no horario (adendo de 07/12 ao portao P3 em `PILOTOS_F1_F2.md`). Para o P3: `git clone` daquele repositorio. O texto abaixo fica como registro.
 
 `scripts/10_coleta_ensembles.py` (testado em 18/11: IFS e AIFS 51 membros, GEFS 31, ICON-EPS 40, GEM 21; 16 dias;
 GHI e temperatura; ~260 KB/dia para as duas usinas). A Open-Meteo apaga os membros em 3 dias: dia sem coleta e
@@ -95,3 +109,16 @@ Resultados agregados + registro em `PILOTOS_F1_F2.md` no ramo local do servidor 
 Fila de 18/11 terminada; vereditos em `docs/projeto/PILOTOS_F1_F2.md` ("Resultados da fila do servidor de 18/11/2026").
 Na fila so a coleta diaria dos ensembles (ok todo dia de 19 a 23/11). A refazer no servidor quando os scripts forem
 consertados: C9 (validacao), P2 (fonte das rodadas unicas), V9 (dtype), Crossformer/Mamba (caminho `models`).
+
+## Fila de 25/11/2026 (versao 0.6.4 do README): reprocessar o que quebrou em 18/11
+
+Consertados na maquina de CPU em 25/11 (versao 0.6.3); o servidor so precisa de `git fetch` + `git merge
+origin/main` no seu ramo local (o repositorio e publico) e destes jobs de GPU, com os portoes de 18/11 (nada muda
+neles):
+
+| # | Rodada | Conserto | Como |
+|---|---|---|---|
+| G7 | V9: Time-LLM com LLaMA-7B e a ablacao sem LLM (casas_cons A) | o LLaMA carregava em float16 e a camada treinada e float32: o LLM congelado vai para float32 (~28 GB) | os mesmos jobs `g7_v9_llama` e `g7_v9_llama_semllm` de `slurm/fila_18nov.sh`; conferir antes com `teste` (2 passos) |
+| G4-G6 | Crossformer e Mamba nos jobs de redes (V3 com as 3 sementes, V4; no V1 eles ja estavam fora pelo portao) | o codigo da Time-Series-Library (commit 4e938a1) nao existia no servidor: `redes_proprias._tslib()` clona-o em `~/.cache/tslib-repo` se faltar (conferido na CPU em 25/11) | `04_redes_treinadas.py` pula o que ja esta em `tempos_redes_*.json`: relancar os jobs G5/G6 roda so os dois que faltam |
+
+C9 e P2 rodaram na maquina de CPU em 25/11 (dados publicos, CPU leve): ver `PILOTOS_F1_F2.md`.

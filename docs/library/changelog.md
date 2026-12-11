@@ -1,6 +1,42 @@
 # Changes
 
-## Unreleased (after 0.1.0)
+Versions follow README "Versions and roadmap". Since 0.7.0 each version has its own section here; what came
+between 0.1.0 and 0.6.3 is listed below by theme, under "0.2.0 to 0.6.3".
+
+## 0.8.0 (2026-11-25): the weather counts on day 8
+
+- `outlook.TRUST` and `outlook.SKILL` gain lead day 8 (0.69 and 0.20): a generation outlook now uses the weather
+  forecast on day 8, pulled toward the season by that factor, labelled "low" confidence; from day 9 it is the
+  seasonal expectation as before. Measured on the two Parana plants, April-November 2026 (P2 and P2-b pilots,
+  gates committed first): each plant's factor holds on the other plant and on a later period. The notes say the
+  defaults were measured Aug/2025 to Nov/2026, and that past the last trusted day the weather showed no skill.
+- A `skill=` shorter than `trust` (e.g. 7 values beside the default 8) gave a day that uses the weather the label
+  "seasonal only"; such a day now takes the last `skill` value (found by the review of 0.8.0, with a test).
+- Checked and not taken: a Perez sky and a panel temperature factor (P4-b pilot on PVDAQ, [Validation](validation.md)).
+
+## 0.7.0 (2026-11-25): an honest range per site
+
+- `outlook.site_range(outlook, past)` and `forecast_ahead(past=...)`: each day's low/high from this site's own
+  past errors, per lead day, once 30 pairs of that lead day exist in the last 60 days (split conformal with the
+  finite-sample order statistics, each edge moved from the forecast; the V11-b pilot's rule, written before
+  its run). On two Parana plants, on a period that chose nothing (06-11/2026), it held the real total on 79-82%
+  of days for an 80% range; the default range held 64-69% (50% a week ahead). The daily table gains
+  `default_low`/`default_high` (to store with the forecast), `range` ("site"/"default") and `range_pairs`;
+  the hourly ranges are unchanged. `outlook.past_pairs` reads `look_back`'s outlook (lead day 1, up to 31 days)
+  or stored daily tables with an `actual` column. Arguments `window_days`, `min_pairs`, `levels`, origins in
+  [Tuning](tuning.md).
+- A generation outlook now says that its default range is too narrow (the measured 6.4-6.9 days in 10) until
+  the site's own forecasts can recalibrate it.
+- Not yet in the app: it stores no forecasts (the local database is 0.10.0).
+
+## 0.6.3 (2026-11-25): the server round closed
+
+- Library docs only ([Validation](validation.md)): the server's checks of 2026-11 (the median and ranking on an
+  untouched period, seeds, houses' PV by season, fine-tuning as an option not taken, foundation models with
+  weather below the physical chain, the PVDAQ run) and the re-measure of days 8-15 (day 8 has skill at both
+  plants; `TRUST` unchanged until its weight is chosen).
+
+## 0.2.0 to 0.6.3 (after 0.1.0)
 
 **The last days next to the next ones (asked by the user, 16/11)**
 

@@ -45,8 +45,8 @@ default chosen on the project's sites shaped a result. Origins:
 
 | Argument | Default | Origin |
 |---|---|---|
-| `trust` | 1, 1, 1, 0.92, 0.91, 0.86, 0.79 (leads 1-7) | **measured** on the two Parana plants (horizon pilot), capped at 1 |
-| `skill` | 0.50 ... 0.20 (leads 1-7) | **measured** there: the daily skill behind the labels |
+| `trust` | 1, 1, 1, 0.92, 0.91, 0.86, 0.79 (leads 1-7), 0.69 (lead 8) | **measured** on the two Parana plants: leads 1-7 by the horizon pilot (Aug/2025-May/2026), capped at 1; lead 8 by the P2-b pilot (Apr-Nov 2026), checked across the two plants and in time |
+| `skill` | 0.50 ... 0.20 (leads 1-7), 0.20 (lead 8) | **measured** there: the daily skill behind the labels |
 | `confidence` | high >= 0.40, medium >= 0.25 | set by hand so leads 1-3 read high and 4-6 medium |
 | `implausible` | GHI > 1.2 x clear sky + 50 W/m2 | generic (physical) |
 | `kw_eff_days` | 60, else 120 days | set by hand (the pilot's rule) |
@@ -55,6 +55,9 @@ default chosen on the project's sites shaped a result. Origins:
 | `weeks` (consumption) | 4 | set by hand; the rule was measured on the Dingle houses (beat "same as the last day" at every lead 1-14) |
 | clear-day rule | as in diagnostics | set by hand on the two Parana plants |
 | `min_history_days` (`look_back`, `past_days`) | 28 | set by hand: the four weeks of the consumption profile |
+| `window_days` (`site_range`) | 60 days of past pairs per lead day | set by hand BEFORE the V11-b pilot; the pilot then **measured** the result on the two Parana plants, 06-11/2026 (79-82% of days inside an 80% range) |
+| `min_pairs` (`site_range`) | 30 | set by hand before the same pilot |
+| `levels` (`site_range`) | 0.1, 0.9 (finite-sample order statistics) | generic: the 80% range the default one claims |
 
 ## The forecast check (`analyze`)
 

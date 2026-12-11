@@ -802,11 +802,12 @@ Cada veredito abaixo e o do portao escrito antes (secoes acima e V6). Agregados 
 | Rodada | Veredito | Numeros que decidem |
 |---|---|---|
 | C1 estende usinas | PASSA | 100 % das horas batem ao Wh na sobreposicao; 4032 horas novas por usina; NASA cobre 55 % das horas de sol novas (B fora do V1) |
-| V0 paridade | ok | 712 passam, 2 falham = `test_clear_sky_is_bit_identical` por 1 ulp (ambiente, ja conhecido) |
+| V0 suite da biblioteca (17/11) | ok | 712 passam, 2 falham = `test_clear_sky_is_bit_identical` por 1 ulp (ambiente, ja conhecido) |
+| V0 paridade completa (job 996) | ok | terminou com status 0 em 19/11; o resumo `logs/v0b_paridade.txt` ficou no servidor (nao conferido aqui) |
 | V11-b faixa conformal por sitio | **PASSA** | cobertura todos os leads 0,819 (Cascavel) e 0,793 (Curitiba), hoje 0,691 e 0,637; por lead 0,771-0,841 (hoje no lead 7: 0,512 e 0,500); largura relativa a de hoje ~1,0 nos leads 1-3, 1,45-1,76 nos leads 5-7 |
 | G1 / P1-gpu fundacionais + 6 NWP | NAO PASSA | lead 1, ganho sobre o fisico: Chronos-2 -0,107 / -0,126, TabPFN-TS -0,113 / -0,065 (Cascavel / Curitiba; DM p <= 0,03); pior em quase todo lead 1-7. LightGBM-6NWP +0,021 (p 0,25) / +0,004 (p 0,88) |
 | V1 teste intocado | PASSA | Ensemble-mediana empatado com o melhor em A (melhor MLP) e C (melhor KAN); Spearman v1 x v2 0,94 (A) e 0,87 (C); LightGBM C - A = +0,25 |
-| V5 regime C6 | PASSA | 18 de 23 modelos ganham >= +0,02 com p < 0,05; nao ganham KAN, NBEATSx, NHITS, RandomForest, TiDE |
+| V5 regime C6 | PASSA (pelo portao; fraco, ver item 3 abaixo) | 18 de 23 modelos ganham >= +0,02 com p < 0,05 **sem correcao** (como o portao escreveu); com Holm sobre os 23 testes C6 x C so 5 de 23 (em `dm_regimes.csv`, p_holm < 0,05 so em Chronos-2, DeepAR, FEDformer, Ridge, TabPFN-TS); todos os 23 ganhos sao positivos (+0,013 a +0,048); nao ganham KAN, NBEATSx, NHITS, RandomForest, TiDE |
 | V7 ajuste fino Chronos-2 | PASSA (3 de 4) | usinas A +0,066, usinas C +0,090, casas_cons A +0,029; casas_prod A **-0,062** |
 | V4 casas no ano todo | NAO PASSA | so `casas_prod|B` falha: mediana em 2o, 1o e **7o de 23** (out-dez); Spearman entre estacoes 0,36-0,48 nesse caso (0,61-0,97 nos outros) |
 | V3 3 sementes | PASSA | 250 linhas modelo x caso; status de empate igual ao da v2 em 92,4 %; skill dentro da tolerancia em 95,6 % |
@@ -815,7 +816,7 @@ Cada veredito abaixo e o do portao escrito antes (secoes acima e V6). Agregados 
 | V2 telhado medido | NAO PASSA | H1: medido nao pior em 3 de 5 (precisava de todos); H2 passa (0,547 contra 0,558) |
 | P4 conversao (21 usinas BR-PVGen) | NAO PASSA | Perez ganha em 7 de 21, Hay-Davies 7, Ross 4 (precisava de 14). Posicao pelo centro do estado (o C9 nao validou): fraco, nao conclusivo |
 | V8 AutoARIMA memoria | ok | pico 41,8 GB (limite 56), ajuste ~1060 s, 61 janelas |
-| C9 posicao BR-PVGen | NAO VALIDADO | a validacao quebrou (`IndexError` no `np.add.reduceat` com lista de dias vazia, `piloto_c9_posicao.py:120`); as posicoes gravadas tem latitude sistematicamente ao sul (-27 a -32 para SP/RJ/GO/MG) e so 18 de 51 caem no estado: nao usar |
+| C9 posicao BR-PVGen | NAO VALIDADO | a validacao quebrou (`IndexError` no `np.add.reduceat` com lista de dias vazia, `piloto_c9_posicao.py:120`); as posicoes gravadas erram nos dois sentidos, muitas absurdas (BA +31,9; MG ate +70,0; SP de -64,2 a +39,0; PR -9,5) e so 18 de 51 caem no estado: `c9_posicao_brpvgen.csv` NAO e valido, nao usar |
 | P2 leads 8-15 | NAO RODOU | Open-Meteo Single Runs: `HTTP 400 No data is available for this location`; os 3 jobs seguintes falharam sem o arquivo |
 | V9 Time-LLM LLaMA-7B | NAO RODOU | `mat1 and mat2 must have the same dtype (Half x Float)` em `piloto_timellm.py` |
 
@@ -828,19 +829,26 @@ O `05c_faixas.py` aplicou 0,8 x 17 = 13,6 e deu NAO PASSA; o usuario decidiu pel
 numero fixado antes de rodar. Rejeitado: ler o 80 % literal (o parentese era a regra operacional). As 4 que falham:
 as 3 novas (BuildingsBench S/M/L, as unicas independentes): a conformal conserta a cobertura (0,49-0,62 -> 0,80-0,81)
 mas o CRPS fica muito pior que a referencia (skill -1,9 a -21,8: o modelo, nao a faixa); e TimesFM-3 casas_prod A
-(cobertura de 60 % 0,653, CRPS 1,5 % pior). Leitura: a calibracao conformal conserta a cobertura em todo lugar; nao
-salva um modelo ruim.
+(cobertura de 60 % 0,653, CRPS 1,5 % pior). Leitura: a calibracao conformal conserta a cobertura onde a faixa bruta
+estava descalibrada; nao salva um modelo ruim. Duas ressalvas (revisao de 23/11): no TimesFM-3 casas_prod A a faixa
+bruta ja estava calibrada (cob80 0,789, cob60 0,576) e a conformal a tirou da tolerancia (cob60 0,653) e piorou o CRPS
+(0,1371 -> 0,1392); e as 13 que passam sao todas combinacoes ja escolhidas no mesmo periodo (F2(c')), enquanto as 3
+independentes falham: o V6 nao traz evidencia independente de que a conformal melhora o CRPS.
 
 **Achados que mudam a biblioteca (para a maquina de CPU):**
 1. V11-b: a faixa conformal por sitio (regra do `piloto_v11b.py`: residuos escalados dos 60 dias, n >= 30, quantis de
    amostra finita, cada borda a partir do ponto) entra no `outlook` como faixa padrao quando o banco tiver >= 30
    pares, com testes. E o unico resultado desta fila que muda o que o app entrega.
 2. V2/PVDAQ, contra a regra "nada sob medida": (a) `diagnostics.roof_orientation` superestima o tilt em 5 de 6
-   sistemas dos EUA (ajustado 25-60 graus, verdade 10-45); (b) o relogio so acerta com confianca onde nao ha horario de
-   verao (os sistemas em America/New_York e America/Los_Angeles dao +-1 h com concordancia 0,14-0,30, com saltos
-   mensais em mar-jul). O Parana nao tem horario de verao desde 2019: o `quality.clock_offset` nunca foi testado
-   nisso. Antes de mexer na biblioteca, conferir se o erro nao esta na conversao de fuso do proprio piloto.
-3. V5: o regime C publicado ganha a media das 6 NWP (consequencia do portao).
+   sistemas dos EUA (ajustado 25-60 graus, verdade 10-45); (b) o relogio acertou com confianca em so 2 de 6. O padrao
+   NAO e "falha onde ha horario de verao": o sistema 1433 (America/Denver, com horario de verao) passa (desvio 0,
+   concordancia 0,537) e o controle Cascavel (sem horario de verao) falha (desvio -1 h, concordancia 0,19); o sistema
+   1239 da desvios mensais de -11 h, sinal de erro de fuso no proprio piloto. PRIMEIRO passo: conferir a conversao de
+   fuso do `piloto_pvdaq.py` (e por que Cascavel falha aqui e nao nos testes da biblioteca); so depois, se sobrar
+   erro, testar o `quality.clock_offset` em dados com horario de verao (o Parana nao tem desde 2019).
+3. V5: o regime C publicado ganharia a media das 6 NWP (consequencia do portao), MAS com cautela: os p do portao nao
+   tem correcao (com Holm so 5 de 23 passam; corrigido de "6" na revisao de 25/11) e o periodo de teste e o mesmo que escolheu as varias NWP (F2(a)). Antes
+   de republicar o regime C, conferir o C6 no periodo intocado do V1 (o V1 nao rodou C6).
 4. V4: o padrao da biblioteca para producao das casas ganha nota sazonal; a escolha da mediana para `casas_prod` no
    regime B e revista.
 5. V7: zero-shot continua padrao; ajuste fino vira opcao documentada, com o aviso de que perdeu em `casas_prod`.
@@ -851,6 +859,167 @@ salva um modelo ruim.
 a Prioridade 1 continua na cadeia fisica e no LightGBM com NWP separadas). O periodo intocado do P1-gpu foi calculado
 pelo script e da o mesmo sinal (-0,06 a -0,16), mas pelo portao nao decide nada.
 
-**A refazer (bugs de script, nao resultados):** C9 (dias vazios na validacao, e o vies de latitude), P2 (fonte das
+**A refazer (bugs de script, nao resultados):** C9 (dias vazios na validacao, e as latitudes absurdas), P2 (fonte das
 rodadas unicas: conferir se a Single Runs guarda abr-nov/2026 ou trocar de fonte), V9 (dtype), Crossformer/Mamba
 (caminho do `models`). P4 so tem sentido de novo com posicoes do C9 validadas.
+
+## Rodadas de 25/11/2026 na maquina de CPU (versao 0.6.3 do README): C9 e P2 depois dos consertos
+
+Os consertos estao no commit `d5ef1ad` (e descritos nos proprios scripts). Portoes: os de 18/11, sem mudanca.
+
+### C9 (posicao pelos proprios dados): NAO PASSA
+
+A validacao quebrava por um defeito do script (indices desalinhados: toda a serie virava NaN). Consertado, e com uma
+mudanca de metodo declarada ANTES de qualquer posicao de VALIDACAO calculada (as do BR-PVGen de 18/11 ja existiam e seguem invalidas; lisura do dia claro medida em medias de 15 min nos
+passos mais finos; em 1 min o ruido sozinho reprovava todo dia), rodou nos 6 sistemas do PVDAQ (passo nativo) e nas
+duas usinas (`resultados/pilotos/c9_posicao.json`).
+Evidencia da mudanca (sonda de 25/11 com o criterio antigo no passo nativo, so contagem de dias, nenhuma posicao):
+razao soma|variacoes| / (2 x maximo) mediana 6,46 no PVDAQ 50 (1 min; 0 de 365 dias lisos), 3,92 no 1200 e 3,87 no
+1201 (5 min; 31 e 25 dias lisos). A mudanca vale tambem para os dois de 5 min, que com o criterio antigo teriam ~30
+dias claros antes do filtro de maximo; o portao nao passaria de qualquer modo (erros de 6 a 15 graus).
+
+| Sistema | passo | dias claros | erro lat | erro lon | plano ajustado |
+|---|---|---|---|---|---|
+| PVDAQ 50 | 1 min | 80 | +1,9 | +4,0 | 46 / 174 |
+| PVDAQ 1200 | 5 min | 44 | +12,2 | +6,3 | 60 / 203 |
+| PVDAQ 1201 | 5 min | 41 | +8,8 | +14,7 | 24 / 254 |
+| PVDAQ 1239 | 15 min | 4 | +12,1 | -15,4 | 13 / 47 |
+| PVDAQ 34 | 15 min | 65 | -7,8 | -0,4 | 11 / 350 |
+| PVDAQ 1433 | 15 min | 22 | +3,3 | -3,8 | 3 / 0 |
+| Cascavel | 1 h | 80 | -0,0 | -13,0 | 24 / 73 |
+| Curitiba | 1 h | 80 | -28,6 | -4,1 | 60 / 360 |
+
+Portao (|erro| <= 0,5 grau em lat E lon em >= 2 dos 3 sistemas de passo <= 5 min): **0 de 3. NAO PASSA.** Leitura:
+com a curva normalizada pelo maximo do dia, o plano e a posicao se confundem (um telhado virado para leste adianta a
+curva como uma longitude mais a leste: Cascavel saiu virada a 73 graus e 13 graus a oeste; a inclinacao troca com a
+latitude). O metodo so foi conferido em curvas sinteticas (onde o plano era conhecido). Consequencia, como escrito
+no portao: as posicoes do BR-PVGen NAO sao calculadas; P5 e V11 no BR-PVGen continuam bloqueados (o PVDAQ residencial
+do C10, com coordenadas, e o caminho). `c9_posicao_brpvgen.csv` (de 18/11) continua invalido.
+
+Achado lateral (para a versao 0.8.1, antes 0.7.1; relogio fora do Parana): os carimbos brutos do PVDAQ 1200, 1201 e 34 seguem o
+horario de verao (o centro da producao pula +1 h de marco a outubro); 1239 e 1433 tem relogio irregular (1433 deriva
++-2 h no meio do ano).
+
+### P2 (leads 8-15 com rodadas unicas): PASSA no lead 8, NAO nos leads 9 e 10
+
+Consertado (a Single Runs ja nao guarda as rodadas antes de ~30/05/2026 e responde 400 "No data is available"; as
+rodadas 02/04-30/05 do piloto do horizonte entraram como estavam), rodou na maquina de CPU em 25/11: 227 noites de
+02/04 a 14/11/2026 por usina (o portao pedia desde 28/03: 5 dias perdidos, e 1 rodada de 10/06 faltando em Cascavel;
+`p2_download.json`), `forecast_ahead(days=15)` com confianca 1 (W) e 0 (S). Saidas: `p2.json` (agregados),
+`dados/previsao_tempo_rodadas_v1.parquet` (publico), `p2__usinas__*.parquet` (privado, fora do git).
+
+| lead | Cascavel n / skill W / p DM / a otimo | Curitiba n / skill W / p DM / a otimo |
+|---|---|---|
+| 7 | 213 / +0,248 / 0,0001 / 0,78 | 218 / +0,141 / 0,008 / 0,68 |
+| **8** | 212 / **+0,188** / **0,0008** / 0,72 | 217 / **+0,136** / **0,021** / 0,68 |
+| 9 | 211 / +0,113 / 0,064 / 0,65 | 216 / +0,073 / 0,20 / 0,60 |
+| 10 | 210 / +0,061 / 0,31 / 0,58 | 215 / +0,011 / 0,87 / 0,51 |
+| 13 | 208 / -0,037 / 0,49 / 0,44 | 213 / -0,144 / 0,011 / 0,30 |
+| 15 | 206 / -0,161 / 0,020 / 0,33 | 211 / -0,298 / <0,001 / 0,25 |
+
+**Portao: o lead 8 passa nas duas usinas (n >= 150, skill > 0, p < 0,05); 9 e 10 nao.** Com 2 meses (12/10) nenhum
+lead passava: a linha plana a partir do dia 8 nao tem mais evidencia, so a partir do dia 9. O portao nao diz QUAL peso
+o lead 8 ganha (o a otimo, 0,72 e 0,68, e so relato: nao vira padrao sem um sitio que nao o escolheu) -> decisao do
+usuario, versao 0.8.0 do README; o `TRUST` da biblioteca segue com 7 valores ate la. Leitura lateral: os a otimos dos
+leads 4-7 neste periodo (0,92/0,89, 0,86/0,84, 0,81/0,78, 0,78/0,68) ficam perto do `TRUST` atual (0,92, 0,91, 0,86,
+0,79), medido em outro periodo: o `TRUST` se sustenta, salvo Curitiba no lead 7. No dia 15 (e no 13 em Curitiba) o tempo
+piora a previsao com p < 0,05.
+
+## Portoes de 25/11/2026 (versao 0.8.0 do README), escritos ANTES de qualquer rodada
+
+### P2-b: o peso do dia 8 vale numa usina que nao o escolheu?
+
+**Pergunta.** O P2 achou habilidade no lead 8 nas duas usinas, com a otimo 0,72 (Cascavel) e 0,68 (Curitiba), cada um
+ajustado na propria usina. O peso de uma usina serve na outra, e num periodo que nao o escolheu? **Metodo.**
+`scripts/piloto_p2b_peso_dia8.py`, so sobre `p2__usinas__*.parquet` (nada baixado, nada novo rodado na previsao):
+previsao do lead 8 = S + a (W - S). (1) Cruzado: o a otimo de cada usina aplicado na OUTRA. (2) No tempo: a ajustado
+nas duas usinas juntas na primeira metade das datas-alvo (ate 2026-08-07), avaliado na segunda metade em cada usina.
+Skill contra S nos totais diarios; DM (perda quadratica, HAC lag 7, a mesma funcao do P2). **Portao.** Passa se nas
+duas usinas: (1) skill > 0 com DM p < 0,05 E skill >= skill do a proprio - 0,02; (2) skill > 0 na segunda metade.
+**Se passar:** `TRUST[8]` = a ajustado nas duas usinas juntas no periodo inteiro (minimos quadrados, como os leads
+1-7; limitado a 1), `SKILL[8]` = media das duas usinas do skill com esse a; declarado em `docs/library/tuning.md`
+como medido nas duas usinas do Parana (abr-nov/2026, conferido entre usinas e no tempo; outro clima continua nao
+conferido). **Se falhar:** a linha plana depois do dia 7 fica, e o motivo vai para a documentacao.
+
+### P4-b: conversao tempo -> kWh no PVDAQ (posicao e plano conhecidos)
+
+**Pergunta.** A mesma do P4 (de 18/11, NAO PASSA sem posicoes), agora em sistemas com posicao, inclinacao e azimute
+no metadata e POA medida: o PVDAQ 34, 50, 1239 e 1433 (os unicos dos 6 do piloto de 17/10 com POA, temperatura do ar
+e do modulo medidas; periodos os do piloto, ja no cache). **Metodo.** `scripts/piloto_p4b_pvdaq.py` (ambiente `p4` =
+biblioteca + pvlib). Medias horarias, so horas com sol (cos zenite > 0,1) e as 60 min validas.
+(a) Transposicao, GHI horario da NASA POWER (o cache do piloto de 17/10; e o tipo de GHI que o app recebe) -> POA no
+plano do metadata (nada ajustado): isotropica da biblioteca (`physics.poa_isotropic`, Erbs) x Hay-Davies x Perez
+(pvlib, Erbs para separar, extraterrestre e massa de ar do pvlib). So nos sistemas de relogio conferido: 50 (passo
+fixo UTC-7) e 34 (fuso com horario de verao, que os carimbos seguem: achado de 25/11); 1239 e 1433 ficam fora do (a)
+(relogio irregular, achado de 25/11, ANTES deste portao). Metrica: RMSE da POA horaria no ano inteiro.
+(b) Temperatura, POA medida -> potencia AC (mesmo registrador: relogio nao importa): P = k POA x P = k POA (1 + g (Tc
+- 25)), g = -0,004/K (generico de silicio cristalino; o metadata nao traz o coeficiente; o 1433 e HIT, cerca de
+-0,0026, declarado), Tc = Tar + 0,03 POA (Ross, com a temperatura do ar: o que o app teria da previsao); como
+diagnostico, Tc = modulo medido e g ajustado. k por minimos quadrados na primeira metade dos dias, sem as amostras
+com P >= 0,98 do maximo (limitacao do inversor); RMSE da potencia na segunda metade. **Portao.** (a) Perez com RMSE
+>= 5 % menor que a isotropica nos dois sistemas -> a biblioteca ganha Perez (`physics`, com testes contra o pvlib) e
+a cadeia do `outlook` passa a usa-lo so depois de um replay nas duas usinas que nao piore o skill diario nos leads
+1-7 (portao proprio); (b) Ross com RMSE >= 2 % menor em >= 3 dos 4 -> a biblioteca ganha o fator de temperatura, com
+a mesma condicao do replay. Senao, fica como esta, com o motivo. Sombreamento por posicao do sol: fora deste piloto
+(precisa de anos de dias claros por sistema).
+
+### P3: ensembles para os dias 4-15 (portao para quando houver dados; nada roda agora)
+
+**Pergunta.** A media do ensemble preve melhor que a saida atual nos dias 4-15, e o espalhamento dos membros da uma
+faixa honesta? **Dados.** A coleta diaria do servidor (`10_coleta_ensembles.py`, desde 19/11/2026); roda quando
+houver >= 90 noites com os 5 modelos (~fev/2027), usando as noites ate a vespera da rodada. **Metodo.** Para cada noite
+e lead 4-15: GHI horario de cada membro -> total diario pela cadeia do `outlook` (telhado causal por mes, como o P2);
+E = media dos totais dos membros de todos os modelos; faixa = quantis 10 e 90 % dos membros. Comparacao com a saida
+atual do `outlook` na mesma noite (TRUST nos leads ate o ultimo com peso, S depois; as rodadas unicas da mesma noite,
+como no P2). **Portao.** Um lead passa a usar a media do ensemble se, nas duas usinas, skill de E contra a saida atual
+> 0 com DM p < 0,05. A faixa vem dos membros num lead se a cobertura dos 10-90 % ficar entre 75 e 85 % nas duas
+usinas; senao a faixa continua a do `site_range`/padrao. Membro de modelo com GHI impossivel sai como no `outlook`.
+
+**Adendo de 07/12/2026 (antes de qualquer rodada do P3; o texto acima fica como estava).** (1) **Dados:** a coleta saiu
+do servidor em 07/12 e roda no GitHub Actions, no repositorio publico `JoaoCarlos134/prosumer-ensembles`
+(`dados/ensembles/`; FILA.md secao 0); 05 e 06/12 perdidos. (2) **So noites no horario:** "cada noite" = arquivo com
+`coletado_utc` entre 02:00 e 03:59 UTC (a emissao das 23:30 locais, que o aplicativo teria as 00:00). Arquivo tardio
+(18/11 12:05, 04/12 12:31, 07/12 12:49 UTC, e qualquer um feito pela rodada de reserva das 06:17 ou a mao) fica fora:
+pode trazer ciclos mais novos dos modelos e a data local dele ja e o dia seguinte, o que desloca todos os leads. As 90
+noites contam so as no horario. Motivo: revisao independente de 07/12. (3) **Verdade:** a geracao medida das usinas,
+como acima; nunca o arquivo da Open-Meteo sem `models=era5`, que devolve a previsao do ECMWF IFS (o olhar
+preliminar de `prosumer-ensembles/analise` errou assim e foi corrigido em 07/12; contra o ERA5 de verdade a ordem dos
+modelos muda, e as duas referencias diferem ~1 kWh/m2/dia).
+
+**Adendo de 11/12/2026 (antes de qualquer rodada do P3).** (1) **Coleta parada desde 09/12:** o GitHub rodou as
+02:30 com 11-12 h de atraso, entao nenhuma noite de la conta; as noites no horario sao 15 (19/11-03/12, do servidor) e
+faltam ~75 depois que a coleta voltar (VM gratuita, FILA.md secao 0). (2) **Bracos a acrescentar** (revisao de 195
+artigos de 11/12; o ensemble cru de GHI cobre 31 % das horas do dia num intervalo de 96 % nominal, doi:10.1007/s00376-024-4219-2):
+quantis crus dos membros; espalhamento recalibrado por lead (EMOS ou conformal, nas mesmas 60 primeiras noites que
+servem de calibracao, testado nas restantes); a cadeia rodada por membro e depois a media, contra a media do GHI e
+depois a cadeia; cobertura relatada so nas horas de sol e por classe de ceu (claro/misto/nublado pelo indice de ceu
+claro previsto), alem da geral. O portao continua o de cima (faixa: cobertura 10-90 % entre 75 e 85 % nas duas usinas);
+os bracos novos so escolhem QUAL faixa vai ao teste, nunca afrouxam o portao. Declarado: o olhar preliminar de 07/12
+(`prosumer-ensembles/analise`) foi visto antes deste adendo; os bracos vem da literatura, nao dele.
+
+## Resultados de 25/11/2026 (versao 0.8.0 do README): P2-b e P4-b
+
+### P2-b (peso do dia 8): PASSA
+
+`resultados/pilotos/p2b_peso_dia8.json`. Cruzado: o a de Curitiba (0,68) em Cascavel da skill +0,229 (p 1e-7; o a
+proprio, +0,229) e o de Cascavel (0,72) em Curitiba +0,176 (p 0,0005; o proprio, +0,176). No tempo: a = 0,711 nas duas
+usinas ate 07/08, avaliado depois: +0,296 em Cascavel (98 dias), +0,168 em Curitiba (99). **Passa.** Na biblioteca:
+`TRUST[8]` = 0,6904 (as duas usinas, periodo inteiro), `SKILL[8]` = 0,203 (media de +0,229 e +0,176; rotulo "baixa").
+O `SKILL[8]` fica um pouco acima do `SKILL[7]` (0,199) porque os periodos diferem (leads 1-7: ago/2025-mai/2026),
+declarado no codigo. Continua medido so no Parana.
+
+### P4-b (conversao no PVDAQ): NAO PASSA nos dois bracos
+
+`resultados/pilotos/p4b_pvdaq.json`. **(a) Transposicao** (GHI horario da NASA -> POA medida no plano do metadata):
+no 34 (Las Vegas, 907 horas) RMSE 140,2 W/m2 com a isotropica da biblioteca (media 597), Hay-Davies -2,4 %, Perez
+-3,9 % (o portao pedia 5 %); a isotropica do pvlib fica igual a da biblioteca (+0,04 %). O 50 nao tem dado: o sensor de
+POA esta quebrado no periodo (vazio das 8 as 16 h, cerca de -450 W/m2 a noite; 2 horas sobram), e o portao pedia os
+dois: nao passa de qualquer modo. Leitura: o erro da cadeia inteira (GHI de satelite -> POA) e ~23 % da media (e 11 %
+abaixo em media: da NASA ou da calibracao do sensor, o piloto nao separa); o modelo de ceu muda isso em 4 % no maximo.
+**(b) Temperatura** (POA medida -> potencia, segunda metade dos dias): 34 +6,4 % (modulo medido +6,9 %), 1239 (Maine)
+-13,5 %, 1433 (Golden, HIT) -3,4 %, 50 sem dado (mesmo sensor). 1 de 4, o portao pedia 3. O g ajustado sai POSITIVO
+no 1239 (+0,020/K) e no 1433 (+0,003/K): no Maine os dias frios sao os de neve e de sol baixo, o que confunde o efeito
+da temperatura com outros; o HIT perde pouco com o calor. Nada muda na biblioteca. Nota de leitura (revisao de
+25/11): o corte P >= 0,98 do maximo saiu do ajuste E da avaliacao (o portao so dizia do ajuste), mas tirou 0, 3 e 2
+horas (34, 1239, 1433) e nao muda nenhum ganho; numa media horaria ele nem detecta o limite do inversor. As 402 horas
+do 34 vem dos outros filtros (temperatura presente, sol, POA > 0).

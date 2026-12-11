@@ -15,7 +15,7 @@ How (simple on purpose, every step can be explained to the person using it):
     calendar month in the data (how much of a clear day an average day of that month gave);
   - *forecast* = seasonal + trust(lead) x (weather - seasonal). The trust of each lead day says how much a
     weather forecast that far ahead is worth more than the season; it falls with the lead and is zero where
-    no model reaches (`TRUST`, measured by the horizon pilot, see below).
+    no model reaches (`TRUST`, measured by the horizon pilot and, for lead 8, the P2-b pilot, see below).
 - **Consumption** (no weather): per hour, the mean of that hour over the last `weeks` x 7 days of the same
   kind as the forecast day (weekday or weekend).
   It does not depend on the lead: a household's week repeats; what changes it (holidays, a trip, a new
@@ -24,9 +24,12 @@ How (simple on purpose, every step can be explained to the person using it):
 The low/high columns are ranges, not calibrated intervals: across the weather models (generation, blended by
 the same trust with the seasonal 10-90% range of clearness) and across the days of the profile (consumption:
 per hour, that hour's lowest and highest value; per day, the lowest and highest daily total of the same kind
-of day, not the sum of the hourly extremes, which no single day reaches).
+of day, not the sum of the hourly extremes, which no single day reaches). On two Parana plants the default
+daily range held the real total on 64-69% of days (V11-b pilot, 06-11/2026), not 80%: given the site's own
+past forecasts next to what happened (`forecast_ahead(past=...)`, `site_range`), each lead day's daily range
+is recalibrated on them (79-82% there).
 
-Beyond lead 7 the generation is only the seasonal expectation (the pilot found no skill in the weather
+Beyond lead 8 the generation is only the seasonal expectation (the pilots found no skill in the weather
 there): the average day of that month, not a forecast of that day's weather. It is labelled so
 (`source = "seasonal"`).
 
@@ -38,7 +41,12 @@ there): the average day of that month, not a forecast of that day's weather. It 
   7). `TRUST` holds the fitted shrink factors a_1..a_7, pooled over the two plants, capped at 1 after the
   review (above 1 at leads 1-3 in the calibration, below 1 on the test). Leads 8-15 (one run a day, Apr-May
   2026 only, no calibration): no lead showed skill, and lead 15 (GFS alone) was worse than the season at
-  Cascavel, so the weather is not used beyond lead 7. Two months of one season do not prove there is none.
+  Cascavel, so the weather was not used beyond lead 7 (until 0.8.0). Two months of one season do not prove
+  there is none: re-measured with Apr-Nov 2026 (`piloto_p2.py`, 2026-11-25), lead 8 has skill at both plants
+  (+0.19, +0.14) and 9-10 do not. Lead 8's factor (`piloto_p2b_peso_dia8.py`, gate committed first): each
+  plant's fitted factor (0.72, 0.68) applied to the OTHER plant keeps its skill (+0.229, +0.176, DM p
+  1e-7 and 0.0005), and a factor fitted on Apr-Aug only keeps skill on Aug-Nov at both; the default is the
+  factor fitted on both plants over the whole period (0.69).
 - At lead 1, on the benchmark's hours: +0.325 against clear-sky persistence (the weather forecast alone, which
   is what a factor of 1 gives), a statistical tie with the benchmark's LightGBM in regime C (+0.330, DM p
   0.88) and below the median of the benchmark's models (+0.367). It is the method that is simple to explain,
@@ -54,13 +62,14 @@ there): the average day of that month, not a forecast of that day's weather. It 
 - Not measured: the thresholds of the confidence labels (they follow the measured skill, `SKILL`), a roof the
   person types in, other climates than Parana's.
 
-**Tuning.** Every number above is an argument of `forecast_ahead`, with these defaults and origins:
-`trust` and `skill` (MEASURED by the horizon pilot on the two Parana plants: elsewhere an assumption, and the
-notes say so), `confidence` (0.40 / 0.25: set by hand so leads 1-3 read "high" and 4-6 "medium" with the
-measured skill), `implausible` (1.2 x clear sky + 50 W/m2: physical, generic), `kw_eff_days` (60, else 120
-days: the pilot's rule, set by hand), `min_month_days` (5: set by hand), `kwp_share` (0.8: a generic
-performance ratio when no clear day is recent) and the clear-day rule `clear_window_days`, `clear_quantile`,
-`clear_ratio` (shared with `diagnostics`, set by hand on the same plants).
+**Tuning.** Every number above is an argument of `forecast_ahead`, with these defaults and origins: `trust`
+and `skill` (MEASURED by the horizon pilot, lead 8 by the P2-b pilot, on the two Parana plants: elsewhere an
+assumption, and the notes say so; a lead `skill` does not reach takes its last value), `confidence` (0.40 /
+0.25: set by hand so leads 1-3 read "high" and 4-6 "medium" with the measured skill), `implausible` (1.2 x
+clear sky + 50 W/m2: physical, generic), `kw_eff_days` (60, else 120 days: the pilot's rule, set by hand),
+`min_month_days` (5: set by hand), `kwp_share` (0.8: a generic performance ratio when no clear day is recent)
+and the clear-day rule `clear_window_days`, `clear_quantile`, `clear_ratio` (shared with `diagnostics`, set by
+hand on the same plants).
 """
 
 from __future__ import annotations
@@ -94,15 +103,19 @@ KW_EFF_FALLBACK_DAYS = 120  # ... or of the 120 days if there is none (the horiz
 MIN_MONTH_DAYS = 5  # days of the same month in earlier years for the typical clearness, else the last 30 days
 # Shrink factor of the weather forecast toward the seasonal expectation per lead day. Lead 1 is the day after
 # the forecast is issued (the archive's `previous_day1`); the rest of the issue day is lead 0 and uses lead
-# 1's value. Fitted (least squares, before the test) by the horizon pilot on the two plants, leads 1-7; zero
-# after. CAPPED AT 1 (decided after the review of the pilot, 2026-10-12, so post hoc): the fitted 1.08, 1.07
-# and 1.05 at leads 1-3 did not hold on the test (fitted there, every factor is below 1) and cost 0.007-0.009
-# of skill against the plain weather forecast; a factor above 1 would push the forecast past the weather.
-TRUST: tuple[float, ...] = (1.0, 1.0, 1.0, 0.9158, 0.9058, 0.8550, 0.7854)
+# 1's value. Fitted (least squares, before the test) by the horizon pilot on the two plants, leads 1-7; lead
+# 8 by the P2-b pilot (least squares on both plants, Apr-Nov 2026, after a check across plants and in time);
+# zero after. CAPPED AT 1 (decided after the review of the pilot, 2026-10-12, so post hoc): the fitted 1.08,
+# 1.07 and 1.05 at leads 1-3 did not hold on the test (fitted there, every factor is below 1) and cost
+# 0.007-0.009 of skill against the plain weather forecast; a factor above 1 would push the forecast past the
+# weather.
+TRUST: tuple[float, ...] = (1.0, 1.0, 1.0, 0.9158, 0.9058, 0.8550, 0.7854, 0.6904)
 # Daily-total skill against the seasonal expectation at each lead (same pilot, mean of the two plants; leads
 # 1-3 are the plain weather forecast's, `fisico`, since the factor is 1 there): what a day's confidence label
-# says. A day only partly covered by the weather gets it in proportion.
-SKILL: tuple[float, ...] = (0.496, 0.439, 0.408, 0.392, 0.344, 0.274, 0.199)
+# says. A day only partly covered by the weather gets it in proportion. Lead 8 is the P2-b pilot's (Apr-Nov
+# 2026, another period than leads 1-7: it is not below lead 7's because the periods differ, not because day 8
+# is easier; and in-sample: its factor was fitted on the same days, which cost ~0.0006 across plants).
+SKILL: tuple[float, ...] = (0.496, 0.439, 0.408, 0.392, 0.344, 0.274, 0.199, 0.203)
 # An hourly GHI above 1.2 x clear sky + 50 W/m2 is not weather but a broken value: on 2026-10-12 the live
 # `meteofrance_seamless` gave up to 2750 W/m2 at Cascavel on its 4th day (clear sky ~990). Brief cloud
 # enhancement exceeds clear sky by minutes, not by 20% over a whole hour. The fault looked systematic in the
@@ -111,6 +124,14 @@ SKILL: tuple[float, ...] = (0.496, 0.439, 0.408, 0.392, 0.344, 0.274, 0.199)
 IMPLAUSIBLE = (1.2, 50.0)
 HIGH, MEDIUM = 0.40, 0.25  # skill from which a day is labelled high / medium confidence (leads 1-3 / 4-6)
 KWP_SHARE = 0.8  # effective power as a share of the given kWp when no recent clear day teaches it
+# The per-site daily range (`site_range`): the rule of the V11-b pilot, written BEFORE its run on two Parana
+# plants (gate in docs/projeto/PILOTOS_F1_F2.md, 2026-11-18; run on a period that chose nothing, 06-11/2026).
+# 60 days of past pairs per lead day, at least 30 of them, the 10% and 90% finite-sample order statistics:
+# set by hand before the run, not fitted. The pilot measured the result: 79-82% of days inside for an 80%
+# range, where the default range held 64-69% (50-51% at lead day 7).
+SITE_RANGE_DAYS = 60
+SITE_RANGE_MIN_PAIRS = 30
+SITE_RANGE_LEVELS = (0.1, 0.9)
 
 
 @dataclass(frozen=True)
@@ -216,8 +237,12 @@ def forecast_ahead(
     clear_window_days: int = CLEAR_WINDOW_DAYS,
     clear_quantile: float = CLEAR_QUANTILE,
     clear_ratio: float = CLEAR_RATIO,
+    past: pd.DataFrame | Outlook | list[Outlook | pd.DataFrame] | None = None,
 ) -> Outlook:
     """Hourly forecast of the `days` days after the data end (generation or consumption), with daily totals.
+
+    `past`: this site's earlier forecasts next to what happened (see `site_range`); when given, each day's
+    low/high comes from the site's own errors once its lead day has enough of them.
 
     `site` (latitude, longitude) is required for generation. `weather`: a live forecast from
     `io.open_meteo.fetch_forecast` (long, with `model`) or its `wide` frame; without it a generation forecast
@@ -331,7 +356,7 @@ def forecast_ahead(
                 notes.append(
                     Note(
                         "How much the weather forecast is trusted at each lead day, and the confidence "
-                        "labels, were measured on two plants in Parana (Brazil), Aug/2025 to May/2026; "
+                        "labels, were measured on two plants in Parana (Brazil), Aug/2025 to Nov/2026; "
                         "elsewhere they are an assumption (`trust=` and `skill=` change them)."
                     )
                 )
@@ -345,8 +370,8 @@ def forecast_ahead(
         notes.append(
             Note(
                 "Days beyond day {n} are the seasonal expectation (an average day of the month), not a "
-                "forecast of their weather: beyond a week the weather forecasts showed no skill in the "
-                "pilot.",
+                "forecast of their weather: past that day the weather forecasts showed no skill in the "
+                "pilots.",
                 n=len(trust),
             )
         )
@@ -360,7 +385,18 @@ def forecast_ahead(
                 n=int(gaps["missing_hours"].sum()),
             )
         )
-    return Outlook(hourly=hourly, daily=daily, quantity=s.quantity, method=method, notes=notes)
+    out = Outlook(hourly=hourly, daily=daily, quantity=s.quantity, method=method, notes=notes)
+    if s.quantity == "generation":
+        out.notes.append(
+            Note(
+                "Each day's low-high range is meant to hold the real total on 8 days in 10; on two plants "
+                "in Parana (Jun-Nov 2026) it held it on 6.4 to 6.9 days in 10, and on only 5 in 10 a week "
+                "ahead. Read it as too narrow until {n} days of this site's own forecasts can recalibrate "
+                "it.",
+                n=SITE_RANGE_MIN_PAIRS,
+            )
+        )
+    return out if past is None else site_range(out, past)
 
 
 def best_windows(
@@ -581,6 +617,179 @@ def look_back(
     return Outlook(hourly=hourly, daily=daily, quantity=s.quantity, method=method, notes=notes)
 
 
+PAIR_COLUMNS = ["unique_id", "date", "lead_day", "total", "low", "high", "actual"]
+_SITE_RANGE_NOTES = (
+    "The low-high range of lead days {leads} comes from this site's own errors",
+    "The site's own range was measured on generation",
+    "Too few past forecasts of this site",
+)
+
+
+def _site_range_note(n: str) -> bool:
+    """A note `site_range` writes (so a second call replaces it instead of adding it again)."""
+    return str(getattr(n, "template", n)).startswith(_SITE_RANGE_NOTES)
+
+
+def past_pairs(past: pd.DataFrame | Outlook | list[Outlook | pd.DataFrame]) -> pd.DataFrame:
+    """The (forecast, actual) pairs `site_range` learns from, one row per series, day and lead day:
+    `unique_id, date, lead_day, total, low, high, actual`, with `low`/`high` the DEFAULT range the forecast
+    was issued with (a range already recalibrated by `site_range` keeps it as `default_low`/`default_high`,
+    and that is what is used: the errors are measured in units of the default width). Takes `look_back`'s
+    outlook (lead day 1 of the last days, with `actual`), saved daily tables of past outlooks with an
+    `actual` column added, or a list of them. Rows without an actual are dropped; a repeated (series, day,
+    lead day) keeps the last."""
+    items = past if isinstance(past, list) else [past]
+    frames = [p.daily if isinstance(p, Outlook) else p for p in items]
+    if not frames:
+        frames = [pd.DataFrame(columns=PAIR_COLUMNS)]
+    d = pd.concat(frames, ignore_index=True)
+    if "default_low" in d.columns:
+        d = d.assign(
+            low=d["default_low"].where(d["default_low"].notna(), d["low"]),
+            high=d["default_high"].where(d["default_high"].notna(), d["high"]),
+        )
+    missing = [c for c in PAIR_COLUMNS if c not in d.columns]
+    if missing:
+        raise ValueError(
+            Note(
+                "The past forecasts lack the columns {cols} (each needs unique_id, date, lead_day, total, "
+                "low, high and the measured total, actual).",
+                cols=missing,
+            )
+        )
+    d = d[PAIR_COLUMNS].copy()
+    for c in ("total", "low", "high", "actual"):
+        d[c] = pd.to_numeric(d[c], errors="coerce").astype(float)
+    d["lead_day"] = pd.to_numeric(d["lead_day"], errors="coerce")
+    d = d.dropna(subset=["lead_day"]).astype({"lead_day": int})
+    d["date"] = pd.to_datetime(d["date"])
+    if d["date"].dt.tz is not None:
+        d["date"] = d["date"].dt.tz_localize(None)
+    d["date"] = d["date"].dt.normalize()
+    d = d.dropna(subset=["total", "low", "high", "actual"])
+    d = d.drop_duplicates(["unique_id", "date", "lead_day"], keep="last")
+    return d.sort_values(["unique_id", "lead_day", "date"]).reset_index(drop=True)
+
+
+def site_range(
+    outlook: Outlook,
+    past: pd.DataFrame | Outlook | list[Outlook | pd.DataFrame],
+    *,
+    window_days: int = SITE_RANGE_DAYS,
+    min_pairs: int = SITE_RANGE_MIN_PAIRS,
+    levels: tuple[float, float] = SITE_RANGE_LEVELS,
+) -> Outlook:
+    """The outlook with each day's low/high taken from this site's own past errors (split conformal, per lead
+    day), where enough of them exist.
+
+    For a day at lead day k issued on day I: the pairs of lead day k (`past_pairs`) whose day is in
+    (I - `window_days`, I], i.e. known on the issue day, give the scaled errors r = (actual - total) / (high -
+    low), with the default range of each pair. With n >= `min_pairs` of them, r_lo and r_hi are the
+    floor(levels[0] (n + 1))-th and ceil(levels[1] (n + 1))-th smallest (the conservative finite-sample
+    levels), and the range becomes [total + r_lo w, total + r_hi w], w = the day's default width, cut at 0.
+    Each edge moves from the forecast on its own, so the range need not be centred on it (and, rarely, need
+    not hold it). Otherwise the day keeps the default range.
+
+    The daily table gains `default_low`/`default_high` (the default range, to store with the forecast for
+    later pairs), `range` ("site" or "default") and `range_pairs` (n). The hourly ranges are not changed: the
+    rule was measured on daily totals. The defaults are the V11-b pilot's (module constants, origin declared
+    there): measured on generation at two Parana plants, lead days 1-7, with pairs the same method issued
+    (the outlook with the weather forecast); on consumption, beyond lead day 7, or with pairs of another
+    method (e.g. `look_back` without archived weather for an outlook with a live forecast) it is untested.
+    """
+    lo_q, hi_q = float(levels[0]), float(levels[1])
+    if not 0 < lo_q < hi_q < 1:
+        raise ValueError(Note("levels must be (low, high) with 0 < low < high < 1"))
+    if window_days < 1 or min_pairs < 1:
+        raise ValueError(Note("window_days and min_pairs must be at least 1"))
+    pairs = past_pairs(past)
+    width = pairs["high"] - pairs["low"]
+    pairs = pairs.assign(r=(pairs["actual"] - pairs["total"]) / width.where(width > 0))
+    pairs = pairs[np.isfinite(pairs["r"])]
+    groups = {key: g for key, g in pairs.groupby(["unique_id", "lead_day"])}
+    d = outlook.daily.copy()
+    if "default_low" in d.columns:  # already recalibrated: start again from the default range it keeps
+        d["low"], d["high"] = d["default_low"], d["default_high"]
+    else:
+        d["default_low"], d["default_high"] = d["low"], d["high"]
+    day = pd.to_datetime(d["date"])
+    day = day.dt.tz_localize(None) if day.dt.tz is not None else day
+    lows, highs, used = d["low"].to_numpy(float).copy(), d["high"].to_numpy(float).copy(), []
+    totals = d["total"].to_numpy(float)
+    issues = day.dt.normalize() - pd.to_timedelta(d["lead_day"].astype(int), unit="D")
+    for i, (uid, lead) in enumerate(zip(d["unique_id"], d["lead_day"].astype(int), strict=True)):
+        g = groups.get((uid, lead))
+        n = 0
+        w = highs[i] - lows[i]
+        if g is not None:
+            issue = issues.iloc[i]
+            r = np.sort(
+                g.loc[
+                    (g["date"] > issue - pd.Timedelta(days=window_days)) & (g["date"] <= issue), "r"
+                ].to_numpy(float)
+            )
+            n = len(r)
+            if n >= min_pairs and w > 0 and np.isfinite(w):
+                k_lo = max(int(np.floor(lo_q * (n + 1))), 1)
+                k_hi = min(int(np.ceil(hi_q * (n + 1))), n)
+                lows[i] = max(totals[i] + r[k_lo - 1] * w, 0.0)
+                highs[i] = max(totals[i] + r[k_hi - 1] * w, 0.0)
+        used.append(n)
+    n_used = np.array(used, dtype=int)
+    width0 = (d["default_high"] - d["default_low"]).to_numpy(float)
+    site = (n_used >= min_pairs) & np.isfinite(width0) & (width0 > 0)
+    d["low"], d["high"] = lows, highs
+    d["range"] = np.where(site, "site", "default")
+    d["range_pairs"] = n_used
+    method = dict(outlook.method)
+    method["site_range"] = {
+        "window_days": window_days,
+        "min_pairs": min_pairs,
+        "levels": [lo_q, hi_q],
+        "pairs": len(pairs),
+        "site_days": int(site.sum()),
+    }
+    notes = [n for n in outlook.notes if not _site_range_note(n)]
+    if site.any():
+        leads = sorted({int(k) for k in d.loc[site, "lead_day"]})
+        notes.append(
+            Note(
+                "The low-high range of lead days {leads} comes from this site's own errors over the last "
+                "{days} days ({n} or more past forecasts each), recalibrated to hold the real total on 8 "
+                "days in 10; the other days keep the default range.",
+                leads=leads,
+                days=window_days,
+                n=min_pairs,
+            )
+        )
+        if outlook.quantity != "generation":
+            notes.append(
+                Note("The site's own range was measured on generation; on consumption it is untested.")
+            )
+    else:
+        notes.append(
+            Note(
+                "Too few past forecasts of this site (at most {n} of one lead day, {need} needed) to "
+                "recalibrate the range: it is the default one.",
+                n=int(n_used.max()) if len(n_used) else 0,
+                need=min_pairs,
+            )
+        )
+    notes = [
+        n
+        for n in notes
+        if not (site.all() and str(n).startswith("Each day's low-high range is meant to hold"))
+    ]
+    return Outlook(
+        hourly=outlook.hourly,
+        daily=d,
+        quantity=outlook.quantity,
+        unit=outlook.unit,
+        method=method,
+        notes=notes,
+    )
+
+
 def _as_hourly(series: EnergySeries) -> EnergySeries:
     """The series in hourly kWh (finer steps summed), as `forecast_ahead` reads it."""
     resampled = series.freq != "h" and step(series.freq) < pd.Timedelta(hours=1)
@@ -612,7 +821,10 @@ def _generation(
     sun = physics.mean_sun(hours, *site)
     cs = physics.clear_sky_ghi(hours, *site)
     a = np.array([trust[max(k, 1) - 1] if k <= len(trust) else 0.0 for k in lead])
-    sk = np.array([tune.skill[max(k, 1) - 1] if k <= len(tune.skill) else 0.0 for k in lead])
+    # a lead the weather is trusted on but `skill` does not reach takes skill's last value (the furthest
+    # measured): before the review of 0.8.0 it got 0 and was labelled "seasonal only" while using the weather
+    last = len(tune.skill)
+    sk = np.array([tune.skill[min(max(k, 1), last) - 1] if last else 0.0 for k in lead])
     ghi, lo_ghi, hi_ghi, n_models, dropped = _weather_at(w, hours, cs, tune.implausible)
     if dropped:
         notes.append(

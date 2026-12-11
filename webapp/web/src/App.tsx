@@ -14,6 +14,7 @@ import { NextDays } from "./pages/NextDays";
 import { Notes } from "./pages/Notes";
 import { Overview } from "./pages/Overview";
 import { System } from "./pages/System";
+import { translate } from "./i18n";
 import { useStore, useT, type PageId } from "./store";
 import type { Payload } from "./types";
 
@@ -36,6 +37,7 @@ export default function App() {
   }, [theme]);
   useEffect(() => {
     document.documentElement.lang = lang === "pt" ? "pt-BR" : "en";
+    document.title = translate(lang, "pageTitle");
   }, [lang]);
   useEffect(() => {
     getInfo()
@@ -50,7 +52,8 @@ export default function App() {
         .catch(() => undefined);
   }, [lang, payload, set]);
 
-  const Page = PAGES[payload?.result.outlooks.generation || page !== "system" ? page : "overview"];
+  // "check" has no tab since 18/11 (it is the Overview's details); a saved "check" or "system" without PV -> overview
+  const Page = PAGES[page === "check" || (page === "system" && !payload?.result.outlooks.generation) ? "overview" : page];
   return (
     <div className="flex h-full flex-col">
       <Header />

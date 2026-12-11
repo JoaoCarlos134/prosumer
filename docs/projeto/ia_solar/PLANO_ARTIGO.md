@@ -1,5 +1,8 @@
 # Plano de publicação — revisão do projeto para artigo
 
+> **Registro de 23/09/2026, não é o plano.** O plano vigente é o README, "Versions and roadmap" (desde 25/11/2026);
+> os rótulos antigos estão mapeados lá em "Old labels".
+
 Revisão feita em 23/09/2026 sobre todo o conteúdo da pasta. Complementa o
 `ESTADO_DO_PROJETO.md`: aquele diz onde paramos, este diz o que falta para
 virar artigo de periódico.

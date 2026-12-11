@@ -1,7 +1,7 @@
 import type { EChartsOption } from "echarts";
 import { motion } from "framer-motion";
-import { Clock, FileText, Gauge, Home, PiggyBank, Receipt, Sun } from "lucide-react";
-import { useMemo } from "react";
+import { ChevronDown, Clock, FileText, Gauge, Home, PiggyBank, Receipt, Sun } from "lucide-react";
+import { useMemo, useState } from "react";
 import { Chart } from "../components/Chart";
 import { Kpi } from "../components/Kpi";
 import { SiteMap } from "../components/SiteMap";
@@ -12,6 +12,7 @@ import { code } from "../i18n";
 import { useStore, useT } from "../store";
 import { alpha, BASE, C, CONFIDENCE, LEGEND } from "../theme";
 import type { Payload, Quantity } from "../types";
+import { Check } from "./Check";
 import { niceCeil, PageGrid } from "./common";
 
 export const QCOLOR: Record<Quantity, string> = { generation: C.generation, consumption: C.consumption };
@@ -62,14 +63,16 @@ export function Overview({ payload }: { payload: Payload }) {
         icon={<Clock size={14} />}
       />,
     );
-  if (median)
+  // plain words on the first screen (product review 16/11): skill = 1 - RMSE/RMSE of the reference. "Better" only
+  // when the whole 95% CI is above 0 ("worse" when below); the CI, nRMSE and R2 live behind "details".
+  const q = quality(r);
+  if (median && q.verdict !== "none")
     kpis.push(
       <Kpi
         key="skill"
-        label={t("kpi_skill")}
-        value={median.skill}
-        format={(v) => pct(lang, v, 0)}
-        sub={t("kpi_skillSub", { ref: code(lang, r.report.summary.reference), lo: pct(lang, median.skill_ci_low), hi: pct(lang, median.skill_ci_high) })}
+        label={t("kpi_quality")}
+        text={q.verdict === "better" ? t("kpi_qualityBetter", { x: pct(lang, median.skill, 0) }) : t(q.verdict === "worse" ? "kpi_qualityWorse" : "kpi_qualitySame")}
+        sub={t("kpi_qualitySub", { n: num(lang, q.days, 0) })}
         color={C.accent}
         icon={<Gauge size={14} />}
       />,
@@ -341,7 +344,72 @@ export function Overview({ payload }: { payload: Payload }) {
           })}
         </div>
       </Visual>
+      <Quality payload={payload} />
     </PageGrid>
+  );
+}
+
+type Verdict = "better" | "same" | "worse" | "none";
+
+/** What the forecast check says, honestly: the verdict from the 95% CI of the output's skill (not its sign), and
+ * the number of DAYS tested (`summary.test_windows` counts series-days: two inverters would double it). The check
+ * is `analyze`'s history-only forecast, not the coming days' method: the sentence says so. */
+function quality(r: Payload["result"]): { verdict: Verdict; days: number; a: string | null; b: string | null } {
+  const s = r.report.summary;
+  const m = r.report.forecast?.find((f) => f.forecast === (s.output ?? "median"));
+  const tested = (r.charts.check ?? []).filter((h) => h.evaluated).map((h) => h.ds.slice(0, 10));
+  const dates = [...new Set(tested)].sort();
+  const days = dates.length || s.test_windows || 0;
+  const a = dates[0] ?? s.test_start ?? null;
+  const b = dates[dates.length - 1] ?? s.test_end ?? null;
+  if (!m || m.skill == null || !days) return { verdict: "none", days, a, b };
+  const lo = m.skill_ci_low;
+  const hi = m.skill_ci_high;
+  const verdict: Verdict = lo != null && lo > 0 ? "better" : hi != null && hi < 0 ? "worse" : "same";
+  return { verdict, days, a, b };
+}
+
+/** "How good the forecast has been" in plain words, and the whole former Forecast check page behind a switch
+ * (user's decision 18/11: the check lives in the Overview, one tab fewer). */
+function Quality({ payload }: { payload: Payload }) {
+  const t = useT();
+  const lang = useStore((s) => s.lang);
+  const [open, setOpen] = useState(false);
+  const r = payload.result;
+  const s = r.report.summary;
+  const m = r.report.forecast?.find((f) => f.forecast === (s.output ?? "median"));
+  const q = quality(r);
+  const args = {
+    n: num(lang, q.days, 0),
+    x: pct(lang, m?.skill, 0),
+    ref: code(lang, s.reference ?? ""),
+    a: q.a ? date(lang, q.a) : "–",
+    b: q.b ? date(lang, q.b) : "–",
+  };
+  const key = q.verdict === "better" ? "qualityBetter" : q.verdict === "worse" ? "qualityWorse" : "qualitySame";
+  const text = q.verdict === "none" ? t("qualityNone") : `${t(key, args)} ${t("qualityScope")}`;
+  return (
+    <>
+      <Visual title={t("v_forecastQuality")} className="col-span-12">
+        <div className="flex flex-wrap items-center justify-between gap-3 py-1">
+          <p className="max-w-[900px] text-[13px] leading-relaxed text-ink">{text}</p>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            className="flex shrink-0 items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-[12.5px] font-semibold text-muted hover:bg-hover hover:text-ink"
+          >
+            {t(open ? "hideDetails" : "showDetails")}
+            <ChevronDown size={14} className={`transition-transform ${open ? "rotate-180" : ""}`} />
+          </button>
+        </div>
+      </Visual>
+      {open && (
+        <div className="col-span-12">
+          <Check payload={payload} />
+        </div>
+      )}
+    </>
   );
 }
 

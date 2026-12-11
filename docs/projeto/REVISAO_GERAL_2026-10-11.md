@@ -1,5 +1,8 @@
 # Revisão geral do plano (E0–E7), 11/10/2026
 
+> **Registro de 11/10/2026, não é o plano.** O plano vigente é o README, "Versions and roadmap" (desde 25/11/2026);
+> os rótulos antigos estão mapeados lá em "Old labels".
+
 Visão de cima: onde está cada etapa, o que melhorou desde o plano de 09/10, o que pode melhorar. Base: o grafo do
 graphify (`graphify-out/`, código reextraído hoje por AST: 1.736 nós, 3.718 ligações, 93 comunidades; os 19
 documentos alterados desde 07/10 ainda estão com a extração de 07/10 — rodar `/graphify . --update` para refazê-los),

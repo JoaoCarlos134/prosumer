@@ -1023,3 +1023,21 @@ da temperatura com outros; o HIT perde pouco com o calor. Nada muda na bibliotec
 25/11): o corte P >= 0,98 do maximo saiu do ajuste E da avaliacao (o portao so dizia do ajuste), mas tirou 0, 3 e 2
 horas (34, 1239, 1433) e nao muda nenhum ganho; numa media horaria ele nem detecta o limite do inversor. As 402 horas
 do 34 vem dos outros filtros (temperatura presente, sol, POA > 0).
+
+## Rodadas de 11/12/2026 no servidor (versao 0.6.4 do README): Crossformer/Mamba no V4 e no V3, e o V9
+
+Fila `experimentos/testes_previsao/vm/slurm/fila_064.sh` (consertos de 0.6.3). Portoes: os de 18/11, sem mudanca.
+
+**V4 (casas no ano todo): NAO PASSA, mesmo veredito de 18/11.** Crossformer e Mamba rodaram nos quatro casos
+(regime A; 297-1012 s cada, um job de 45 min); entram 2 modelos em `casas_prod|A` (45 -> 47) e `casas_cons|A`
+(46 -> 48). Posicao do ensemble padrao por estacao (abr-jun, jul-set, out-dez), contra o quartil de cima:
+
+| Caso | Modelos | Posicao (18/11 -> 11/12) | Quartil de cima | Spearman entre estacoes |
+|---|---|---|---|---|
+| casas_cons A (mediana corrigida) | 48 | 1, 2, 1 -> 1, 2, 1 | sim | 0,89-0,97 |
+| casas_cons B (mediana corrigida) | 23 | 2, 1, 1 -> 2, 1, 1 | sim | 0,75-0,91 |
+| casas_prod A (mediana) | 47 | 4, 6, 2 -> 4, 6, 3 | sim | 0,62-0,88 |
+| casas_prod B (mediana) | 23 | 2, 1, 7 -> 2, 1, 7 | **nao** | 0,36-0,48 |
+
+So a posicao de `casas_prod|A` em out-dez mudou (2 -> 3): o Crossformer e o melhor nessa estacao. A consequencia de
+18/11 fica como estava (nota sazonal no padrao da producao das casas; a mediana em `casas_prod|B` revista).

@@ -470,5 +470,33 @@
   "dobras": 9,
   "dispositivo": "cuda",
   "torch": "2.14.1+cu130"
+ },
+ "Crossformer|casas_prod|A": {
+  "segundos": 296.7,
+  "parametros": 7981092,
+  "dobras": 9,
+  "dispositivo": "cuda",
+  "torch": "2.14.1+cu130"
+ },
+ "Mamba|casas_prod|A": {
+  "segundos": 799.3,
+  "parametros": 238976,
+  "dobras": 9,
+  "dispositivo": "cuda",
+  "torch": "2.14.1+cu130"
+ },
+ "Crossformer|casas_cons|A": {
+  "segundos": 551.9,
+  "parametros": 8022052,
+  "dobras": 9,
+  "dispositivo": "cuda",
+  "torch": "2.14.1+cu130"
+ },
+ "Mamba|casas_cons|A": {
+  "segundos": 1012.3,
+  "parametros": 244096,
+  "dobras": 9,
+  "dispositivo": "cuda",
+  "torch": "2.14.1+cu130"
  }
 }

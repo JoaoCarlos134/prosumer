@@ -1,7 +1,7 @@
 {
- "n_modelos": 250,
- "fracao_empate_igual": 0.924,
- "fracao_skill_dentro": 0.956,
+ "n_modelos": 256,
+ "fracao_empate_igual": 0.9453125,
+ "fracao_skill_dentro": 0.95703125,
  "linhas": [
   {
    "caso": "casas_cons",
@@ -56,7 +56,18 @@
    "faixa_sementes": 0.0,
    "dif": -7.680429070511252e-10,
    "skill_ok": true,
-   "empate_igual": false
+   "empate_igual": true
+  },
+  {
+   "caso": "casas_cons",
+   "regime": "A",
+   "modelo": "Crossformer",
+   "v2": 0.1860002148035149,
+   "media_sementes": 0.18967864498400555,
+   "faixa_sementes": 0.007973693252726122,
+   "dif": -0.0036784301804906605,
+   "skill_ok": true,
+   "empate_igual": true
   },
   {
    "caso": "casas_cons",
@@ -96,9 +107,9 @@
    "regime": "A",
    "modelo": "Ensemble-mediana",
    "v2": 0.193800592991136,
-   "media_sementes": 0.19292921880582836,
-   "faixa_sementes": 0.0012646674465418006,
-   "dif": 0.0008713741853076384,
+   "media_sementes": 0.19503148994232214,
+   "faixa_sementes": 0.0011882255430060995,
+   "dif": -0.001230896951186139,
    "skill_ok": true,
    "empate_igual": false
   },
@@ -107,9 +118,9 @@
    "regime": "A",
    "modelo": "Ensemble-mediana-corrigida",
    "v2": 0.2094988568738756,
-   "media_sementes": 0.20694494519297055,
-   "faixa_sementes": 0.0015119096974902102,
-   "dif": 0.0025539116809050466,
+   "media_sementes": 0.2087979767819618,
+   "faixa_sementes": 0.0012603419786869907,
+   "dif": 0.000700880091913797,
    "skill_ok": true,
    "empate_igual": true
   },
@@ -209,6 +220,17 @@
    "media_sementes": 0.0776656271223295,
    "faixa_sementes": 0.0,
    "dif": 0.0,
+   "skill_ok": true,
+   "empate_igual": true
+  },
+  {
+   "caso": "casas_cons",
+   "regime": "A",
+   "modelo": "Mamba",
+   "v2": 0.1663804202280382,
+   "media_sementes": 0.16405920425367554,
+   "faixa_sementes": 0.006255317809964384,
+   "dif": 0.0023212159743626615,
    "skill_ok": true,
    "empate_igual": true
   },
@@ -353,7 +375,7 @@
    "faixa_sementes": 0.0,
    "dif": -1.3384845995528805e-05,
    "skill_ok": true,
-   "empate_igual": false
+   "empate_igual": true
   },
   {
    "caso": "casas_cons",
@@ -485,7 +507,7 @@
    "faixa_sementes": 0.0,
    "dif": 1.2917942604495636e-08,
    "skill_ok": true,
-   "empate_igual": false
+   "empate_igual": true
   },
   {
    "caso": "casas_cons",
@@ -853,6 +875,17 @@
   {
    "caso": "casas_prod",
    "regime": "A",
+   "modelo": "Crossformer",
+   "v2": 0.1661206846583797,
+   "media_sementes": 0.16845411430499183,
+   "faixa_sementes": 0.016525767322664614,
+   "dif": -0.002333429646612123,
+   "skill_ok": true,
+   "empate_igual": true
+  },
+  {
+   "caso": "casas_prod",
+   "regime": "A",
    "modelo": "CycleNet",
    "v2": 0.1375596139029945,
    "media_sementes": 0.13625149432917824,
@@ -888,9 +921,9 @@
    "regime": "A",
    "modelo": "Ensemble-mediana",
    "v2": 0.1640860773127158,
-   "media_sementes": 0.16570802077371574,
-   "faixa_sementes": 0.008918861672775918,
-   "dif": -0.0016219434609999472,
+   "media_sementes": 0.16774408979139488,
+   "faixa_sementes": 0.008924815361812194,
+   "dif": -0.0036580124786790846,
    "skill_ok": true,
    "empate_igual": true
   },
@@ -996,6 +1029,17 @@
   {
    "caso": "casas_prod",
    "regime": "A",
+   "modelo": "Mamba",
+   "v2": 0.1329335164775642,
+   "media_sementes": 0.13552073509085824,
+   "faixa_sementes": 0.01052945153128651,
+   "dif": -0.002587218613294029,
+   "skill_ok": true,
+   "empate_igual": true
+  },
+  {
+   "caso": "casas_prod",
+   "regime": "A",
    "modelo": "Moirai-2.0-small",
    "v2": 0.0973863575570607,
    "media_sementes": 0.0973863563821377,
@@ -1024,7 +1068,7 @@
    "faixa_sementes": 0.045513067905569596,
    "dif": -0.043678134761917134,
    "skill_ok": true,
-   "empate_igual": false
+   "empate_igual": true
   },
   {
    "caso": "casas_prod",
@@ -1629,6 +1673,17 @@
    "faixa_sementes": 0.0,
    "dif": 3.310968388348101e-09,
    "skill_ok": true,
+   "empate_igual": false
+  },
+  {
+   "caso": "usinas",
+   "regime": "A",
+   "modelo": "Crossformer",
+   "v2": 0.149684909941278,
+   "media_sementes": 0.1464311987039513,
+   "faixa_sementes": 0.0067249458822399855,
+   "dif": 0.0032537112373267063,
+   "skill_ok": true,
    "empate_igual": true
   },
   {
@@ -1669,9 +1724,9 @@
    "regime": "A",
    "modelo": "Ensemble-mediana",
    "v2": 0.1279342279009593,
-   "media_sementes": 0.12298798618635304,
-   "faixa_sementes": 0.0014517587302423918,
-   "dif": 0.004946241714606253,
+   "media_sementes": 0.12681302777388437,
+   "faixa_sementes": 0.0009462239266892769,
+   "dif": 0.0011212001270749228,
    "skill_ok": true,
    "empate_igual": true
   },
@@ -1777,6 +1832,17 @@
   {
    "caso": "usinas",
    "regime": "A",
+   "modelo": "Mamba",
+   "v2": 0.1207061090331209,
+   "media_sementes": 0.12034482208401343,
+   "faixa_sementes": 0.004215906610704798,
+   "dif": 0.0003612869491074755,
+   "skill_ok": true,
+   "empate_igual": true
+  },
+  {
+   "caso": "usinas",
+   "regime": "A",
    "modelo": "Moirai-2.0-small",
    "v2": 0.0602424027904483,
    "media_sementes": 0.0602423807994437,
@@ -1838,7 +1904,7 @@
    "faixa_sementes": 0.0,
    "dif": -1.942890293094024e-16,
    "skill_ok": true,
-   "empate_igual": false
+   "empate_igual": true
   },
   {
    "caso": "usinas",
@@ -1948,7 +2014,7 @@
    "faixa_sementes": 0.0,
    "dif": 1.8371002719064222e-08,
    "skill_ok": true,
-   "empate_igual": false
+   "empate_igual": true
   },
   {
    "caso": "usinas",

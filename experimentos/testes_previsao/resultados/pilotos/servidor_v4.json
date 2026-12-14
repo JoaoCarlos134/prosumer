@@ -1,24 +1,24 @@
 {
  "casas_cons|A": {
-  "n_modelos": 46,
+  "n_modelos": 48,
   "posicao_ensemble": {
    "abr-jun": {
-    "Ensemble-mediana-corrigida": 1,
-    "Ensemble-mediana": 5
+    "Ensemble-mediana": 5,
+    "Ensemble-mediana-corrigida": 1
    },
    "jul-set": {
-    "Ensemble-mediana-corrigida": 2,
-    "Ensemble-mediana": 9
+    "Ensemble-mediana": 7,
+    "Ensemble-mediana-corrigida": 2
    },
    "out-dez": {
-    "Ensemble-mediana-corrigida": 1,
-    "Ensemble-mediana": 7
+    "Ensemble-mediana": 5,
+    "Ensemble-mediana-corrigida": 1
    }
   },
   "spearman_entre_estacoes": {
-   "abr-jun|jul-set": 0.9194572926302806,
-   "abr-jun|out-dez": 0.8903484427998767,
-   "jul-set|out-dez": 0.9728646315140301
+   "abr-jun|jul-set": 0.9185844550586192,
+   "abr-jun|out-dez": 0.8885149804602691,
+   "jul-set|out-dez": 0.9742726877985237
   },
   "ensemble_no_quartil_de_cima": true,
   "melhor_por_estacao": {
@@ -31,16 +31,16 @@
   "n_modelos": 23,
   "posicao_ensemble": {
    "abr-jun": {
-    "Ensemble-mediana-corrigida": 2,
-    "Ensemble-mediana": 8
+    "Ensemble-mediana": 8,
+    "Ensemble-mediana-corrigida": 2
    },
    "jul-set": {
-    "Ensemble-mediana-corrigida": 1,
-    "Ensemble-mediana": 7
+    "Ensemble-mediana": 7,
+    "Ensemble-mediana-corrigida": 1
    },
    "out-dez": {
-    "Ensemble-mediana-corrigida": 1,
-    "Ensemble-mediana": 6
+    "Ensemble-mediana": 6,
+    "Ensemble-mediana-corrigida": 1
    }
   },
   "spearman_entre_estacoes": {
@@ -56,7 +56,7 @@
   }
  },
  "casas_prod|A": {
-  "n_modelos": 45,
+  "n_modelos": 47,
   "posicao_ensemble": {
    "abr-jun": {
     "Ensemble-mediana": 4
@@ -65,19 +65,19 @@
     "Ensemble-mediana": 6
    },
    "out-dez": {
-    "Ensemble-mediana": 2
+    "Ensemble-mediana": 3
    }
   },
   "spearman_entre_estacoes": {
-   "abr-jun|jul-set": 0.8869565217391303,
-   "abr-jun|out-dez": 0.6067193675889327,
-   "jul-set|out-dez": 0.6852437417654809
+   "abr-jun|jul-set": 0.8841350601295097,
+   "abr-jun|out-dez": 0.6230342275670675,
+   "jul-set|out-dez": 0.7077937095282147
   },
   "ensemble_no_quartil_de_cima": true,
   "melhor_por_estacao": {
    "abr-jun": "TTM-r2",
    "jul-set": "AutoTheta",
-   "out-dez": "Toto-2.0-313m"
+   "out-dez": "Crossformer"
   }
  },
  "casas_prod|B": {

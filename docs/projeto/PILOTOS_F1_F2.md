@@ -1023,3 +1023,48 @@ da temperatura com outros; o HIT perde pouco com o calor. Nada muda na bibliotec
 25/11): o corte P >= 0,98 do maximo saiu do ajuste E da avaliacao (o portao so dizia do ajuste), mas tirou 0, 3 e 2
 horas (34, 1239, 1433) e nao muda nenhum ganho; numa media horaria ele nem detecta o limite do inversor. As 402 horas
 do 34 vem dos outros filtros (temperatura presente, sol, POA > 0).
+
+## Rodadas de 11/12/2026 no servidor (versao 0.6.4 do README): Crossformer/Mamba no V4 e no V3, e o V9
+
+Fila `experimentos/testes_previsao/vm/slurm/fila_064.sh` (consertos de 0.6.3). Portoes: os de 18/11, sem mudanca.
+
+**V4 (casas no ano todo): NAO PASSA, mesmo veredito de 18/11.** Crossformer e Mamba rodaram nos quatro casos
+(regime A; 297-1012 s cada, um job de 45 min); entram 2 modelos em `casas_prod|A` (45 -> 47) e `casas_cons|A`
+(46 -> 48). Posicao do ensemble padrao por estacao (abr-jun, jul-set, out-dez), contra o quartil de cima:
+
+| Caso | Modelos | Posicao (18/11 -> 11/12) | Quartil de cima | Spearman entre estacoes |
+|---|---|---|---|---|
+| casas_cons A (mediana corrigida) | 48 | 1, 2, 1 -> 1, 2, 1 | sim | 0,89-0,97 |
+| casas_cons B (mediana corrigida) | 23 | 2, 1, 1 -> 2, 1, 1 | sim | 0,75-0,91 |
+| casas_prod A (mediana) | 47 | 4, 6, 2 -> 4, 6, 3 | sim | 0,62-0,88 |
+| casas_prod B (mediana) | 23 | 2, 1, 7 -> 2, 1, 7 | **nao** | 0,36-0,48 |
+
+So a posicao de `casas_prod|A` em out-dez mudou (2 -> 3): o Crossformer e o melhor nessa estacao. A consequencia de
+18/11 fica como estava (nota sazonal no padrao da producao das casas; a mediana em `casas_prod|B` revista).
+
+**V3 (benchmark inteiro, 3 sementes): PASSA, como em 18/11, agora com Crossformer e Mamba.** `confere_servidor.py v3`
+(job 1360): 256 modelos comuns (250 em 18/11); status "empatado com o melhor" igual ao da v2 nas tres sementes em
+94,5 % (portao >= 90 %; 92,4 % em 18/11) e |skill v2 - media das sementes| dentro da tolerancia em 95,7 % (95,6 %).
+Os 12 novos (Crossformer e Mamba em usinas A, casas_prod A, casas_cons A) passam nos dois criterios (faixa das
+sementes 0,004-0,017). Os 14 que mudam de status de empate estao quase todos na borda do grupo (Ridge, kNN, TTM-r2 e
+o Ensemble-mediana em casas_cons A com skill igual a v2 ate 0,001) ou sao redes instaveis com a semente (GRU, ResNet-1D
+em casas_prod A; Informer, NBEATSx em casas_prod B); os 11 fora da tolerancia de skill sao redes (Informer, TimeXer,
+PatchTST, NBEATSx em usinas A, entre outros). Nada decidido sobre publicar a v3 (decisao aberta do usuario).
+
+**V9 (Time-LLM com LLaMA-7B, configuracao do artigo): NAO PASSA nas duas condicoes.** O LLaMA em float32 rodou
+(job 1354: 1820 janelas, 25 535 s, 6,65 bi de parametros, pico 52,4 GB; ablacao sem LLM, job 1355: 236 s, 176 mi,
+30,5 GB). A avaliacao `e_v9` (1361) sumiu da fila sem log; rodada a mao em 14/12 com o mesmo comando
+(`piloto_comum.py`, casas_cons A, 53 modelos, melhor = Ensemble-mediana-corrigida, skill 0,2095):
+
+| Modelo | Skill (IC 95 %) | Posicao | DM p vs melhor | Grupo da frente |
+|---|---|---|---|---|
+| Time-LLM-LLaMA7B | 0,083 (0,060-0,106) | 44o | 0,00 | nao |
+| Time-LLM-semLLM-LLaMA7B (ablacao) | 0,111 (0,089-0,133) | 43o | 0,00 | nao |
+| Time-LLM GPT-2 (piloto de 10/10) | 0,043 (0,018-0,068) | 49o | - | nao |
+| Time-LLM-semLLM GPT-2 (10/10) | 0,122 (0,101-0,143) | 41o | - | nao |
+
+O LLM do artigo melhora o Time-LLM em relacao ao GPT-2 (0,043 -> 0,083), mas ele continua abaixo da propria ablacao
+sem LLM e longe do grupo da frente: mesma conclusao de 10/10 e de Tan et al. 2024. Fecha a evidencia; a biblioteca
+nao muda.
+
+Fim do acesso ao servidor (18/12/2026): nenhuma rodada pendente nele. Handoff em `~/Projeto_IA/handoff_2026-12-14/`.

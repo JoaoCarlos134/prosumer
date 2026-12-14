@@ -225,7 +225,14 @@ listed there too; each is the author's decision.
   year-on-year on monthly clear-day index with a bootstrap interval, "not estimable" under 2 years, and the step
   note and penalty from injected steps/drifts. Papers read for this: P146, P151, P142 (clear-sky PLR unreliable in
   cloudy climates), P152, P135. Hong Kong dataset (doi:10.5061/dryad.m37pvmd99) is CC0, 296 MB, but Dryad's API
-  now needs a login token: the user downloads `Dataset.zip` by hand into `dados_publicos/hk_rooftop_pv/`.
+  now needs a login token. DOWNLOADED 14/12 and unpacked in `dados_publicos/hk_rooftop_pv/Dataset/`: 60 rooftop
+  stations (5 min, 2021-2023), tilt and azimuth of each in `Metadata/*.ttl` (Brick), a 1-min on-site weather station.
+  Use: ground truth for the roof-fit gate (b); also possible as an extra regime-B test (no regime C: the forecast
+  archive starts in 2024).
+- **Delivery package (14/12, outside the repo, private: carries plant data):** TiRex-2 chosen as the single model
+  (the only one tied with the best in all 11 production tests; reproduces skill 0.355 / 0.369 exactly from a clean
+  PyPI env). Standalone Portuguese folder with model, data, `rodar_tudo.py`, Word report and Excel annex; its
+  location is in `CLAUDE.local.md`. Nothing in the library changed.
 - **Still current from older notes:** the ensembles live in the public `prosumer-ensembles` (P3 counts only on-time
   nights; 15 so far); the plan of heavy runs for the compute server is `docs/projeto/REVISAO_TESTES_2026-11-16.md`
   with its queue `experimentos/testes_previsao/vm/FILA.md`; the private plant exports reach 15/11/2026, so V1 (a

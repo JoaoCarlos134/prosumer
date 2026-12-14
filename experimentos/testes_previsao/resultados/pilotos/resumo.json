@@ -3241,5 +3241,41 @@
   "dobra_s": 1061.4,
   "pico_dobra_gb": 41.77,
   "janelas": 61
+ },
+ "Time-LLM-LLaMA7B|casas_cons|A": {
+  "modelo": "Time-LLM-LLaMA7B",
+  "caso": "casas_cons",
+  "regime": "A",
+  "skill": 0.0831,
+  "ic95": [
+   0.06,
+   0.1058
+  ],
+  "R2": 0.1642,
+  "nRMSE": 1.0259,
+  "MBE": -0.2291,
+  "posicao": "44o de 53",
+  "melhor": "Ensemble-mediana-corrigida",
+  "skill_melhor": 0.2095,
+  "dm_p_vs_melhor": 0.0,
+  "grupo_da_frente": false
+ },
+ "Time-LLM-semLLM-LLaMA7B|casas_cons|A": {
+  "modelo": "Time-LLM-semLLM-LLaMA7B",
+  "caso": "casas_cons",
+  "regime": "A",
+  "skill": 0.1113,
+  "ic95": [
+   0.0891,
+   0.1327
+  ],
+  "R2": 0.2147,
+  "nRMSE": 0.9944,
+  "MBE": -0.2273,
+  "posicao": "43o de 53",
+  "melhor": "Ensemble-mediana-corrigida",
+  "skill_melhor": 0.2095,
+  "dm_p_vs_melhor": 0.0,
+  "grupo_da_frente": false
  }
 }

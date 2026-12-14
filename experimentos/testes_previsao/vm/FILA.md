@@ -131,3 +131,7 @@ GPUs e ~240 GB livres): por decisao do usuario, duas pistas de GPU que so se sob
 GPU: V4 -> V3 s42 -> s43 -> s44 -> ablacao V9 sem LLM. Pista GPU2: V9 LLaMA (gpu_unlimited, ate 5,5 dias). Antes: as
 duas redes da TSLib treinaram 2 passos na GPU (clone em `~/.cache/tslib-repo`, 4e938a1) e o V9 `teste` carregou o
 LLaMA em float32 e passou do ponto do erro de 18/11 (36-72 GB na GPU; mais de 30 min so no teste).
+
+Resultado (14/12): todos os jobs rodaram, exceto a avaliacao `e_v9` (1361), que sumiu da fila sem log e foi rodada a
+mao. V4 nao passa (como em 18/11), V3 passa, V9 nao passa; detalhes em `PILOTOS_F1_F2.md` ("Rodadas de 11/12/2026").
+O servidor nao tem mais nada a rodar: a coleta dos ensembles esta parada desde 09/12 e pode voltar em qualquer maquina.

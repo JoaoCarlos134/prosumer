@@ -1041,3 +1041,30 @@ Fila `experimentos/testes_previsao/vm/slurm/fila_064.sh` (consertos de 0.6.3). P
 
 So a posicao de `casas_prod|A` em out-dez mudou (2 -> 3): o Crossformer e o melhor nessa estacao. A consequencia de
 18/11 fica como estava (nota sazonal no padrao da producao das casas; a mediana em `casas_prod|B` revista).
+
+**V3 (benchmark inteiro, 3 sementes): PASSA, como em 18/11, agora com Crossformer e Mamba.** `confere_servidor.py v3`
+(job 1360): 256 modelos comuns (250 em 18/11); status "empatado com o melhor" igual ao da v2 nas tres sementes em
+94,5 % (portao >= 90 %; 92,4 % em 18/11) e |skill v2 - media das sementes| dentro da tolerancia em 95,7 % (95,6 %).
+Os 12 novos (Crossformer e Mamba em usinas A, casas_prod A, casas_cons A) passam nos dois criterios (faixa das
+sementes 0,004-0,017). Os 14 que mudam de status de empate estao quase todos na borda do grupo (Ridge, kNN, TTM-r2 e
+o Ensemble-mediana em casas_cons A com skill igual a v2 ate 0,001) ou sao redes instaveis com a semente (GRU, ResNet-1D
+em casas_prod A; Informer, NBEATSx em casas_prod B); os 11 fora da tolerancia de skill sao redes (Informer, TimeXer,
+PatchTST, NBEATSx em usinas A, entre outros). Nada decidido sobre publicar a v3 (decisao aberta do usuario).
+
+**V9 (Time-LLM com LLaMA-7B, configuracao do artigo): NAO PASSA nas duas condicoes.** O LLaMA em float32 rodou
+(job 1354: 1820 janelas, 25 535 s, 6,65 bi de parametros, pico 52,4 GB; ablacao sem LLM, job 1355: 236 s, 176 mi,
+30,5 GB). A avaliacao `e_v9` (1361) sumiu da fila sem log; rodada a mao em 14/12 com o mesmo comando
+(`piloto_comum.py`, casas_cons A, 53 modelos, melhor = Ensemble-mediana-corrigida, skill 0,2095):
+
+| Modelo | Skill (IC 95 %) | Posicao | DM p vs melhor | Grupo da frente |
+|---|---|---|---|---|
+| Time-LLM-LLaMA7B | 0,083 (0,060-0,106) | 44o | 0,00 | nao |
+| Time-LLM-semLLM-LLaMA7B (ablacao) | 0,111 (0,089-0,133) | 43o | 0,00 | nao |
+| Time-LLM GPT-2 (piloto de 10/10) | 0,043 (0,018-0,068) | 49o | - | nao |
+| Time-LLM-semLLM GPT-2 (10/10) | 0,122 (0,101-0,143) | 41o | - | nao |
+
+O LLM do artigo melhora o Time-LLM em relacao ao GPT-2 (0,043 -> 0,083), mas ele continua abaixo da propria ablacao
+sem LLM e longe do grupo da frente: mesma conclusao de 10/10 e de Tan et al. 2024. Fecha a evidencia; a biblioteca
+nao muda.
+
+Fim do acesso ao servidor (18/12/2026): nenhuma rodada pendente nele. Handoff em `~/Projeto_IA/handoff_2026-12-14/`.
